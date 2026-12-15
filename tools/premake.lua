@@ -397,7 +397,8 @@ function spartan_project_configuration()
             libdirs { "../third_party/steamworks/redistributable_bin/win64" }
             defines { "NRD_STATIC_LIBRARY", "NRI_STATIC_LIBRARY" }
             linkoptions {
-                "/LIBPATH:" .. path.getabsolute("../third_party/libraries"),
+                -- quoted so repositories whose path contains spaces (e.g. "D:/Game Dev/husky") link correctly
+                "/LIBPATH:\"" .. path.getabsolute("../third_party/libraries") .. "\"",
                 "/NODEFAULTLIB:MSVCRT.lib",  -- block dynamic crt (using static runtime)
                 "/NODEFAULTLIB:MSVCPRT.lib"
             }

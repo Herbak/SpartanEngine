@@ -14,7 +14,12 @@
 .idea/
 
 # build output
-/binaries/
+/binaries/*
+# Husky game resources are tracked; everything else under binaries/ (build output,
+# staged engine data, vendor runtimes, logs, caches, downloaded sample assets) is not.
+!/binaries/project/
+/binaries/project/*
+!/binaries/project/husky_*/
 *.pdb
 *.ilk
 *.obj
