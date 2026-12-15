@@ -1808,6 +1808,7 @@ namespace spartan
             json += ",\"debug_view\":" + json_string(terrain_debug_view_names[view]);
             json += ",\"layer_quality\":" + std::to_string(terrain->GetLayerQuality());
             json += ",\"snow_amount\":" + json_number(terrain->GetSnowAmount());
+            json += ",\"level_snow\":" + json_number(terrain->GetSnowLevel()); // Husky: snow line in metres
             json += ",\"wetness\":" + json_number(terrain->GetWetness());
             json += ",\"blend_height\":" + json_number(terrain->GetBlendHeight());
             return json;
@@ -1861,7 +1862,7 @@ namespace spartan
             const std::optional<std::string> layer_arg = get_argument(request, "layer");
             const std::optional<std::string> view_arg  = get_argument(request, "debug_view");
             const bool edits_state = layer_arg || get_argument(request, "layer_quality") || get_argument(request, "snow_amount") ||
-                                     get_argument(request, "wetness") || get_argument(request, "blend_height");
+                                     get_argument(request, "level_snow") || get_argument(request, "wetness") || get_argument(request, "blend_height");
             if (edits_state && !is_edit_mode())
             {
                 return json_error("terrain layer edits require edit mode, only debug_view works outside it");
@@ -1943,6 +1944,10 @@ namespace spartan
             if (read_float("snow_amount", value))
             {
                 terrain->SetSnowAmount(std::clamp(value, 0.0f, 4.0f));
+            }
+            if (read_float("level_snow", value))
+            {
+                terrain->SetSnowLevel(std::clamp(value, -1000.0f, 10000.0f)); // Husky: snow line height in metres
             }
             if (read_float("wetness", value))
             {

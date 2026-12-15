@@ -128,8 +128,38 @@ Goal: stop pretending rain is snow. Keep `rain` untouched and add a sibling `sno
 - Play-mode camera is still the starter ground-level body camera, so play shots are horizon-level with fewer flakes; the edit overview shows the snowfall best until the sled camera exists.
 - Blizzard whiteout (fog/visibility) and ground snow cover are not wired yet — the channel is ready for them and for the snow brick.
 
-## 7. Next quickstarts
+## 7. Pass 4: Ground snow and blizzard mist (2026-12-15)
 
-1. Ground snow look + blizzard whiteout (terrain snow cover, fog/visibility).
-2. Sled prototype (handling spike): PhysX rigid body on the trail, two tuning presets, camera follow, timer/tip HUD.
-3. Snow brick stub: tiny Lua snow lookup → then the C++ snow subsystem.
+Goal: make the ground read as snow and let the blizzard close the horizon.
+
+**Finding: the terrain snow layer already existed — gated by a snow line.**
+
+- The terrain has 8 rule-driven layers including **snow** (index 5, flag 4, textures already in `binaries/project/materials/snow`), with `snow_amount` at 1.0. Its weight is `saturate((height − snow_line) / 130) × slope/wind/…` and the snow line (`level_snow`) defaulted to **400 m** — our 0–13 m test pad could never get snow.
+- Engine hook: `terrain_layers_set level_snow=<metres>` (new arg → `Terrain::SetSnowLevel`, reported back by `terrain_layers_get`).
+- `terrain_layers_set level_snow=-300 snow_amount=2.5` → snow layer dominates the ground (pale violet-white under polar twilight). `snow_amount=1` only blends lightly; `4` is full white; `2.5` keeps some terrain variation.
+
+**Finding: the engine's mist controls give the blizzard its whiteout.**
+
+- `r.atmosphere.mist_density`, `r.atmosphere.mist_height`, `r.atmosphere.ground_mist` (cvars; set from Lua with `Console.Set(name, "value")`).
+- Presets now in the companion script:
+
+| Preset | Key | Clouds | Wind | Snow | Emitter rate | Mist density / height / ground |
+|---|---|---|---|---|---|---|
+| clear | 1 | 0.30 | (3, −1) | 0.00 | 0 | 0.80 / 300 / 1.0 |
+| light_snow | 2 | 0.70 | (5, −2) | 0.35 | 840 | 1.60 / 180 / 1.2 |
+| blizzard | 3 | 1.00 | (14, −6) | 1.00 | 2400 | 6.00 / 40 / 2.0 |
+
+- Blizzard look test in the edit overview (`husky_blizzard_look.png`): heavy cloud deck, horizon swallowed by orange haze, snow falling. Clear twilight baseline: `husky_harbor_clear.png`.
+
+**Verified:** clear baseline applied and saved (`level_snow="-300"`, `snow_amount="2.5"`, `<Environment … snow="0" cloud_coverage="0.3">`, mist cvars 0.80 / 300 / 1.0 in `ConsoleVariables`); reload from disk → play → inject Alpha2 / Alpha3 → log shows `light_snow` then `blizzard`, no Lua errors; screenshots `husky_harbor_clear.png`, `husky_play_lightsnow.png`, `husky_play_blizzard.png`.
+
+**Notes**
+
+- Ground snow is still a binary terrain layer (not yet fed by the `snow` channel / snow brick) — later the brick will drive snow amount/height per cell.
+- Play camera is still ground-level; mist reads best in the edit overview.
+
+## 8. Next quickstarts
+
+1. Sled prototype (handling spike): PhysX rigid body on the trail, two tuning presets, camera follow, timer/tip HUD.
+2. Snow brick stub: tiny Lua snow lookup → then the C++ snow subsystem.
+3. Ground snow tied to the snow channel + blizzard whiteout tuning + far-distance precipitation.

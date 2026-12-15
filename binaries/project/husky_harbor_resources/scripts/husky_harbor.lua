@@ -20,29 +20,39 @@ scene.active = "clear"
 -- `snowfall_emitter` entity; ~20000 particles at 8 s lifetime saturate around this rate).
 local SNOW_EMITTER_RATE = 2400.0
 
--- Sample meteo presets: clouds 0..1, wind m/s, snow 0..1.
+-- Sample meteo presets: clouds 0..1, wind m/s, snow 0..1, and the engine's mist
+-- (r.atmosphere.mist_density / mist_height / ground_mist) for visibility.
 local PRESETS =
 {
     clear =
     {
-        label  = "Clear & cold",
-        clouds = 0.30,
-        wind   = Vector3(3.0, 0.0, -1.0),
-        snow   = 0.0,
+        label        = "Clear & cold",
+        clouds       = 0.30,
+        wind         = Vector3(3.0, 0.0, -1.0),
+        snow         = 0.0,
+        mist         = 0.80,
+        mist_height  = 300.0,
+        ground_mist  = 1.0,
     },
     light_snow =
     {
-        label  = "Light snow",
-        clouds = 0.70,
-        wind   = Vector3(5.0, 0.0, -2.0),
-        snow   = 0.35,
+        label        = "Light snow",
+        clouds       = 0.70,
+        wind         = Vector3(5.0, 0.0, -2.0),
+        snow         = 0.35,
+        mist         = 1.60,
+        mist_height  = 180.0,
+        ground_mist  = 1.2,
     },
     blizzard =
     {
-        label  = "Blizzard",
-        clouds = 1.0,
-        wind   = Vector3(14.0, 0.0, -6.0),
-        snow   = 1.0,
+        label        = "Blizzard",
+        clouds       = 1.0,
+        wind         = Vector3(14.0, 0.0, -6.0),
+        snow         = 1.0,
+        mist         = 6.0,
+        mist_height  = 40.0,
+        ground_mist  = 2.0,
     },
 }
 
@@ -59,6 +69,11 @@ function scene:ApplyPreset(name)
     World.SetSnow(preset.snow)
     World.SetRain(0.0)       -- rain stays a separate channel, unused for snow weather
     World.SetPuddliness(0.0)
+
+    -- Visibility: blizzards close the horizon down with the engine's mist controls.
+    Console.Set("r.atmosphere.mist_density", string.format("%.2f", preset.mist))
+    Console.Set("r.atmosphere.mist_height", string.format("%.1f", preset.mist_height))
+    Console.Set("r.atmosphere.ground_mist", string.format("%.2f", preset.ground_mist))
 
     if self.fx then
         self.fx:SetEmissionRate(SNOW_EMITTER_RATE * preset.snow)

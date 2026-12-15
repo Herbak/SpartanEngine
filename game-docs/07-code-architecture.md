@@ -155,6 +155,7 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 | `source/world/Environment.h`, `Environment.cpp`, `EnvironmentSerialization.cpp` | Husky **snow channel**: `EnvironmentSettings::snow` (0..1), `Environment::GetSnow/SetSnow`, cloud cover couples to snow the way it does to rain, saved as `snow="…"` in the world's `<Environment>` (default 0 — upstream worlds unaffected) | Snowfall needs its own meteo value; `rain` stays untouched for wetness/puddles/car effects and future rain content (freezing rain, summer). |
 | `source/scripting/ScriptingWorld.cpp` | `World.SetSnow`, `World.GetSnow` | Lua reads/writes the snow channel (companion script presets, future snow brick). |
 | `source/editor/widgets/WorldEnvironment.cpp` | **Snow** slider in the Weather section (next to Rain, shown in the section summary) | Manual control of the channel from the editor. |
+| `source/mcp/McpCommands.cpp` (`terrain_layers_set` / `terrain_layers_get`) | Optional `level_snow` arg (snow line in metres → `Terrain::SetSnowLevel`), reported as `level_snow` in the layers state | The terrain snow layer's weight is gated by the snow line (default **400 m**); the Arctic test pad is ~0–13 m, so no snow could appear until the line is moved below sea level. |
 
 ## 8. Current state
 
@@ -179,8 +180,10 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 
 - **Snow channel + snowfall emitter** (see [08 pass 3](08-mcp-quickstart.md#6-pass-3-snow-channel-and-snowfall-emitter-2026-12-15)): engine snowfall channel added (`snow` 0..1, sibling of `rain`, with Lua `World.SetSnow/GetSnow`, MCP `snow=`, editor slider, `.world` serialization; dev build rebuilt); `husky_harbor` gained a `snowfall_emitter` entity using the built-in `Snow` particle preset (6). Companion script presets now drive `World.SetSnow` (clear 0 / light_snow 0.35 / blizzard 1.0) with `rain` pinned to 0, scale emitter rate to 2400 × snow and wind influence, and keep the emitter 8 m above the active camera in play. Saved (`snow="0"`), reloaded, play-mode key injection verified; snow visible in `husky_snow_emitter.png` (edit view) and `husky_snow_lightsnow.png` / `husky_snow_blizzard.png` (play).
 
+- **Ground snow + blizzard mist** (see [08 pass 4](08-mcp-quickstart.md#7-pass-4-ground-snow-and-blizzard-mist-2026-12-15)): terrain snow line moved below sea level (`level_snow=-300`, `snow_amount=2.5`) so the built-in snow layer now covers the test pad (`husky_harbor_clear.png`); companion script presets also drive visibility via `Console.Set` on `r.atmosphere.mist_density / mist_height / ground_mist` (clear 0.80/300/1.0, light_snow 1.60/180/1.2, blizzard 6.0/40/2.0). Saved with clear baseline, reloaded, play-mode key injection verified (log shows all 3 presets, no errors; `husky_play_lightsnow.png`, `husky_play_blizzard.png`).
+
 **Next**
 
 - Settle `06-missing-for-mvp.md` items 1–3 (gameplay feel spec, tuning sheet, MVP done definition) — they drive the Phase 1 handling spike.
 - Handling spike in `husky_harbor`: Lua-driven PhysX sled body on the trail with two tuning presets, 4 placeholder dogs, camera follow, timer + tip HUD (see `05-roadmap-and-risks.md` Phase 1).
-- Snow look polish: ground snow cover (terrain material / global snow), blizzard whiteout (fog/visibility), far-distance precipitation; the snow brick will then read the `snow` channel for accumulation/drift/melt.
+- Snow brick stub + snow-look polish: tie ground snow amount to the snow channel/per-zone state later; tune blizzard whiteout; far-distance precipitation.
