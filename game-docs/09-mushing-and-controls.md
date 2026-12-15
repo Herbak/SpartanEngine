@@ -75,6 +75,7 @@ Real mushing has two channels — body weight and voice — and the controls mir
 | **Claw brake** (`Space`) | Stepping on the claw brake — physical drag | Hold to drag the runners hard (stronger than the dogs) and hold on slopes. **Independent of the pace called:** brake into a corner, release, and the team surges back to the last called pace. Braking to a standstill also sets the hook and resets the pace to Stand |
 | **Standing** (hook down) | Snow hook anchored | Sled holds its position; pace 0. Press **Hike!** to pull the hook and move off |
 | **Steer while standing** | **"Come gee / Come haw"** | The dogs swing the sled around in place — a slow pivot. This replaces reverse |
+| **`V`** | (camera, not mushing) | Toggle third-person chase view ↔ **first-person musher view** (eye point above the rear of the sled, rigid with it, looking over the dogs; FOV speed kick applies in both) |
 | **`R`** | You walked the team back to the trail | Quiet safety reset to the trail start (last resort) |
 
 **No reverse.** A sled can't back up; the stuck cases are covered by: non-solid markers (no wedging on fare targets), pivot-at-standstill (Come gee/haw), open gentle trails, and `R` as a quiet net.
@@ -125,6 +126,7 @@ Read terrain → carve with lean → time Hike / brake → call forks early → 
 | Snow hook: sets after stopping (Whoa! or brake) → Stand, sled holds position | Implemented |
 | No reverse | Implemented (brakes only stop) |
 | `R` reset to trail start + off-map auto-reset | Implemented |
+| View toggle `V`: third-person chase ↔ first-person musher eye | Implemented |
 | Fork prompts with Gee!/Haw! | Pending (needs junction prompts on the loop) |
 | "On by!" distraction events | Pending (needs a distraction event and reaction key) |
 | "Easy!" order | Optional / later |

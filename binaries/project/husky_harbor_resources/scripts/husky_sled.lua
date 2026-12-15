@@ -25,6 +25,7 @@
 --   claw brake   : Space (hold)
 --   lean/steer   : A or Q (left), D (right)
 --   T            : toggle Arcade / Sim tuning
+--   V            : toggle third-person chase view / first-person musher view
 --   R            : reset to trail start
 
 local Sled = {}
@@ -154,6 +155,7 @@ function Sled:Start()
     self.anchored     = true -- snow hook down / sled held in place
     self.hook_timer   = 0.0
     self.was_pivoting = false
+    self.first_person = false -- V toggles between chase view and the musher's eye view
 
     local dir = NEXT_POINT - TRAIL_START
     dir.y = 0.0
@@ -244,6 +246,10 @@ function Sled:Tick(dt)
     if Input.GetKeyDown(KeyCode.R) then
         self:ResetToStart()
         print("Husky Sled: reset to trail start (pace: Stand)")
+    end
+    if Input.GetKeyDown(KeyCode.V) then
+        self.first_person = not self.first_person
+        print("Husky Sled: view -> " .. (self.first_person and "first person (musher)" or "third person (chase)"))
     end
     local T = TUNINGS[self.tuning_name]
 
@@ -382,22 +388,34 @@ function Sled:Tick(dt)
         dog:SetRotation(dog_rot)
     end
 
-    -- Chase camera: close and low behind the sled, FOV widens with speed, stays above ground.
+    -- Camera: V toggles between the third-person chase view and the musher's eye view.
+    -- FOV widens with speed in both views.
     if self.camera then
         local vmax_top = T.levels[MAX_PACE].vmax
-        local cam_pos = self.camera:GetPosition()
-        local back = CAM_DIST + 0.5 * math.min(abs_s / vmax_top, 1.0) -- eases back a little at speed
-        local desired = pos - fwd * back + Vector3(0.0, CAM_HEIGHT, 0.0)
-        local k = 1.0 - math.exp(-6.0 * dt)
-        local new_pos = Vector3(
-            cam_pos.x + (desired.x - cam_pos.x) * k,
-            cam_pos.y + (desired.y - cam_pos.y) * k,
-            cam_pos.z + (desired.z - cam_pos.z) * k)
-        local cgy = ground_y(new_pos.x, new_pos.z, new_pos.y + 10.0)
-        if cgy and new_pos.y < cgy + 0.7 then new_pos.y = cgy + 0.7 end
-        self.camera:SetPosition(new_pos)
-        local look = pos + fwd * CAM_LOOK_AHEAD + Vector3(0.0, CAM_LOOK_UP, 0.0)
-        self.camera:SetRotation(Quaternion.FromLookRotation(look - new_pos, Vector3(0.0, 1.0, 0.0)))
+        if self.first_person then
+            -- First person: eyes above the rear of the sled, rigid with it, looking over the dogs.
+            local eye = pos - fwd * 0.95 + Vector3(0.0, 1.5, 0.0)
+            local egy = ground_y(eye.x, eye.z, eye.y + 10.0)
+            if egy and eye.y < egy + 1.2 then eye.y = egy + 1.2 end
+            self.camera:SetPosition(eye)
+            local look = pos + fwd * 9.0 + Vector3(0.0, 0.35, 0.0)
+            self.camera:SetRotation(Quaternion.FromLookRotation(look - eye, Vector3(0.0, 1.0, 0.0)))
+        else
+            -- Third person: close and low behind the sled, eases back a little at speed.
+            local cam_pos = self.camera:GetPosition()
+            local back = CAM_DIST + 0.5 * math.min(abs_s / vmax_top, 1.0)
+            local desired = pos - fwd * back + Vector3(0.0, CAM_HEIGHT, 0.0)
+            local k = 1.0 - math.exp(-6.0 * dt)
+            local new_pos = Vector3(
+                cam_pos.x + (desired.x - cam_pos.x) * k,
+                cam_pos.y + (desired.y - cam_pos.y) * k,
+                cam_pos.z + (desired.z - cam_pos.z) * k)
+            local cgy = ground_y(new_pos.x, new_pos.z, new_pos.y + 10.0)
+            if cgy and new_pos.y < cgy + 0.7 then new_pos.y = cgy + 0.7 end
+            self.camera:SetPosition(new_pos)
+            local look = pos + fwd * CAM_LOOK_AHEAD + Vector3(0.0, CAM_LOOK_UP, 0.0)
+            self.camera:SetRotation(Quaternion.FromLookRotation(look - new_pos, Vector3(0.0, 1.0, 0.0)))
+        end
 
         if self.cam_component then
             local target_fov = self.base_fov + FOV_SPEED_KICK * math.min(abs_s / vmax_top, 1.0)
@@ -431,7 +449,7 @@ function Sled:Tick(dt)
     -- HUD.
     local standing = self.anchored and "  [STANDING - snow hook down]" or ""
     local braking  = (brake and not self.anchored) and "  [CLAW BRAKE]" or ""
-    Hud.Text(string.format("Sled %2.0f km/h   Pace: %s%s%s   Tuning: %s (T)   Z Hike, S Easy/Whoa, Space brake, A/Q-D lean, R reset",
+    Hud.Text(string.format("Sled %2.0f km/h   Pace: %s%s%s   Tuning: %s (T)   Z Hike, S Easy/Whoa, Space brake, A/Q-D lean, V view, R reset",
         self.speed_kmh, PACE_NAMES[self.pace_level], standing, braking, T.label), 24, 106, 18, Vector4(1.0, 0.9, 0.6, 0.95), "regular", 0)
     local fare_text
     if self.phase == "pickup" then
