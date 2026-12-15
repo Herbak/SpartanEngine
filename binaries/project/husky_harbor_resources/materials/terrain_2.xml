@@ -1,8 +1,8 @@
 <?xml version="1.0"?>
 <Material>
 	<gltf>0</gltf>
-	<world_space_height>0</world_space_height>
-	<world_space_width>64</world_space_width>
+	<world_space_height>0.410103321</world_space_height>
+	<world_space_width>8</world_space_width>
 	<world_space_uv>0</world_space_uv>
 	<tessellation>0</tessellation>
 	<color_r>1</color_r>

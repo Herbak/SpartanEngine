@@ -1,9 +1,10 @@
 <?xml version="1.0"?>
-<World name="husky_harbor" description="A blank slate to start from: a camera, a floor and a sun">
+<World name="husky_harbor" description="Husky Harbor — arcade valley test pad (Phase 1)">
  <OwnedResources>
   <Resource file="materials/terrain.xml" />
+  <Resource file="materials/terrain_2.xml" />
  </OwnedResources>
- <Environment utc_days="9664.9427397549152" latitude="37.780000000000001" longitude="20.899999999999999" elevation="0" time_scale="200" north_degrees="0" annual_temperature="18" seasonal_amplitude="9" daily_amplitude="4" sea_level_pressure="101325" wind_x="6.92820311" wind_y="0" wind_z="-4" puddliness="0" rain="0" cloud_coverage="0.800000012" />
+ <Environment utc_days="9664.8000000119209" latitude="37.780000000000001" longitude="20.899999999999999" elevation="0" time_scale="200" north_degrees="0" annual_temperature="18" seasonal_amplitude="9" daily_amplitude="4" sea_level_pressure="101325" wind_x="6" wind_y="0" wind_z="-2" puddliness="0" rain="0" cloud_coverage="0.800000012" />
  <ConsoleVariables>
   <Variable name="r.atmosphere.mist_density" value="1.000000" />
   <Variable name="r.atmosphere.mist_height" value="300.000000" />
@@ -14,13 +15,13 @@
  <Entities>
   <Entity name="physics_body_camera" id="1001000000000000001" active="true" position="0 2 -10" rotation="0 0 0 1" scale="1 1 1">
    <physics mass="1" friction="1" friction_rolling="0.800000012" restitution="0.100000001" is_static="false" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="6" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
-   <Entity name="component_camera" id="1001000000000000002" active="true" position="-160 68 -180" rotation="0.128613 0.339619 -0.0469398 0.930545" scale="1 1 1">
-    <camera flags="17" preset="3" exposure_mode="1" auto_exposure_adaptation_speed="1" auto_exposure_compensation="0" aperture="5.5999999" shutter_speed="0.00800000038" iso="400" fov_horizontal="1.39626324" aspect_ratio_override="0" near_plane="0.100000001" far_plane="10000" projection="0" mouse_sensitivity="0.200000003" mouse_smoothing="0.5" />
+   <Entity name="component_camera" id="1001000000000000002" active="true" position="95 36 95" rotation="0.0288517 -0.948998 0.0911336 0.30044" scale="1 1 1">
+    <camera flags="17" preset="3" exposure_mode="1" auto_exposure_adaptation_speed="1" auto_exposure_compensation="0" aperture="5.5999999" shutter_speed="0.00800000038" iso="400" fov_horizontal="1.39626312" aspect_ratio_override="0" near_plane="0.100000001" far_plane="10000" projection="0" mouse_sensitivity="0.200000003" mouse_smoothing="0.5" />
    </Entity>
   </Entity>
-  <Entity name="light_directional" id="1001000000000000003" active="true" position="0 2 0" rotation="0.613132 -5.05327e-08 3.92202e-08 0.789981" scale="1 1 1">
-   <light flags="3" light_type="0" color_r="0.760870039" color_g="1.00591183" color_b="1.64558065" temperature="15000" intensity="8" intensity_photometric="120000" range="3.40282347e+38" angle="0.52359879" preset="1" area_width="1" area_height="1" draw_distance="512" distance_shadows="64" distance_volumetric="32" />
-   <script file_path="project/scripts/sun.lua" Initialize="" rot_roll="0" volumetric="false" rot_pitch="0" preset="day" rot_yaw="0" override_rotation="false" />
+  <Entity name="light_directional" id="1001000000000000003" active="true" position="0 2 0" rotation="0.272383 -0.638228 0.258706 0.67197" scale="1 1 1">
+   <light flags="3" light_type="0" color_r="0.760870039" color_g="1.00591183" color_b="1.64558065" temperature="15000" intensity="8" intensity_photometric="120000" range="3.40282347e+38" angle="0.52359879" preset="5" area_width="1" area_height="1" draw_distance="512" distance_shadows="64" distance_volumetric="32" />
+   <script file_path="project/scripts/sun.lua" volumetric="false" Initialize="" override_rotation="false" rot_yaw="0" preset="day" rot_pitch="0" rot_roll="0" />
   </Entity>
   <Entity name="Terrain" id="15940118877960876539" active="true" position="0 0 0" rotation="0 0 0 1" scale="1 1 1">
    <terrain min_y="0" max_y="755" level_sea="0" level_snow="400" shore_width="2000" smoothing="0" density="1" scale="2" tile_count="16" create_border="false" spawn_biome_props="false" layer_quality="3" snow_amount="1" wetness="0" blend_height="0.349999994" flat_width="512" flat_height="512">
@@ -48,8 +49,37 @@
      <layer name="" mesh_path="" mesh_variants="" habitat="0" material_folder="" enabled="false" kind="0" mountain_rocks="false" formation_spacing="300" formation_length="300" formation_width="130" formation_height="90" formation_jitter="15" embed_fraction="0.449999988" coating="0" coating_scale="3" density="8" max_per_tile="0" seed="0" slope_min="0" slope_max="35" slope_bias="0" height_min="1" height_max="100000" height_fade="0" curvature="0" flow="0" occlusion="0" insolation="0" wear="0" deposition="0" talus="0" ground_mask="0" mask_channel="-1" mask_min="0" clump_radius="0" clump_count="1" clump_raggedness="1" clump_coverage="0" clump_invert="false" mesh_scale="1" size_min="0.800000012" size_max="1.20000005" size_from_slope="0" size_from_altitude="0" altitude_span="180" giant_chance="0" giant_size="0" align_to_normal="1" surface_offset="0.0500000007" sink="0" blend_height="1" blend_sharpness="0.5" render_distance="0" shadow_distance="150" foliage_tint_r="-1" foliage_tint_g="-1" foliage_tint_b="-1" foliage_scattering="0.349999994" grass_ring_0="55" grass_ring_1="180" grass_ring_2="500" grass_cell_0="0.360000014" grass_cell_1="0.819999993" grass_cell_2="2.0999999" flags="8" />
      <layer name="" mesh_path="" mesh_variants="" habitat="0" material_folder="" enabled="false" kind="0" mountain_rocks="false" formation_spacing="300" formation_length="300" formation_width="130" formation_height="90" formation_jitter="15" embed_fraction="0.449999988" coating="0" coating_scale="3" density="8" max_per_tile="0" seed="0" slope_min="0" slope_max="35" slope_bias="0" height_min="1" height_max="100000" height_fade="0" curvature="0" flow="0" occlusion="0" insolation="0" wear="0" deposition="0" talus="0" ground_mask="0" mask_channel="-1" mask_min="0" clump_radius="0" clump_count="1" clump_raggedness="1" clump_coverage="0" clump_invert="false" mesh_scale="1" size_min="0.800000012" size_max="1.20000005" size_from_slope="0" size_from_altitude="0" altitude_span="180" giant_chance="0" giant_size="0" align_to_normal="1" surface_offset="0.0500000007" sink="0" blend_height="1" blend_sharpness="0.5" render_distance="0" shadow_distance="150" foliage_tint_r="-1" foliage_tint_g="-1" foliage_tint_b="-1" foliage_scattering="0.349999994" grass_ring_0="55" grass_ring_1="180" grass_ring_2="500" grass_cell_0="0.360000014" grass_cell_1="0.819999993" grass_cell_2="2.0999999" flags="8" />
     </scatter>
-    <platforms />
+    <platforms>
+     <platform entity_id="12564904377185052459" min_x="-5" min_z="65" max_x="5" max_z="75" center_x="0" center_z="70" half_x="5" half_z="5" yaw="0" height="0.515000045" margin="2" anchor_x="0" anchor_y="0.600000024" anchor_z="70" anchor_qx="0" anchor_qy="0" anchor_qz="0" anchor_qw="1" />
+    </platforms>
    </terrain>
+  </Entity>
+  <Entity name="trail_harbor_loop" id="6181637802390570384" active="true" position="0 0.26 70" rotation="0 0 0 1" scale="1 1 1">
+   <spline show_racing_line="false" closed_loop="true" resolution="20" road_width="3" curve_alpha="0.5" mesh_enabled="false" has_road_mesh="false" profile="0" height="3" thickness="0.300000012" tube_sides="12" road_width_end="8" uv_tiling_u="1" uv_tiling_v="1" sidewalk_enabled="false" sidewalk_width="2" curb_height="0.150000006" conform_to_terrain="false" terrain_offset="0.25" grade_limit_enabled="true" max_grade_degrees="8" max_cut="20" grade_smoothing="1" smoothing_length="160" embankment_enabled="true" embankment_slope_degrees="50" embankment_max_height="8" carve_terrain="true" carve_bed_drop="0.150000006" carve_fill_slope_degrees="33" carve_cut_slope_degrees="45" carve_max_shoulder="60" instance_spacing="5" align_instances="true" instance_mesh_path="" instance_template_id="0" instance_lateral_offset="0" instance_mirror="false" instance_face_inward="false" instance_random_offset="0" instance_random_scale_min="1" instance_random_scale_max="1" instance_random_yaw="0" source_spline_id="0" attach_mode="0" attach_lateral_offset="0" attach_vertical_offset="0" attach_inherit_closed_loop="true" attach_sample_count="0" />
+   <Entity name="spline_point_0" id="6181984810712980608" active="true" position="0 0 0" rotation="0 0 0 1" scale="1 1 1" />
+   <Entity name="spline_point_1" id="6181797542115183054" active="true" position="-40 1.04 -35" rotation="0 0 0 1" scale="1 1 1" />
+   <Entity name="spline_point_2" id="6181802067770616110" active="true" position="-70 3.05 -85" rotation="0 0 0 1" scale="1 1 1" />
+   <Entity name="spline_point_3" id="6181657858063932359" active="true" position="-45 7.66 -135" rotation="0 0 0 1" scale="1 1 1" />
+   <Entity name="spline_point_4" id="6181663325020555538" active="true" position="10 9.75 -155" rotation="0 0 0 1" scale="1 1 1" />
+   <Entity name="spline_point_5" id="6181648473942679744" active="true" position="65 5.59 -125" rotation="0 0 0 1" scale="1 1 1" />
+   <Entity name="spline_point_6" id="6181656593463253522" active="true" position="70 1.85 -65" rotation="0 0 0 1" scale="1 1 1" />
+   <Entity name="spline_point_7" id="6181652471850390672" active="true" position="40 0.21 -15" rotation="0 0 0 1" scale="1 1 1" />
+  </Entity>
+  <Entity name="marker_kennel_pad" id="12564904377185052459" active="true" position="0 0.6 70" rotation="0 0 0 1" scale="8 0.25 8">
+   <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="0" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
+   <render mesh_name="standard_cube" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="marker_hill_beacon" id="12609492882678799919" active="true" position="10 12 -85" rotation="0 0 0 1" scale="0.4 3 0.4">
+   <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="3" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="marker_pickup_point" id="12652748040617531914" active="true" position="70 2.6 5" rotation="0 0 0 1" scale="1.4 1.4 1.4">
+   <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="1" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
+   <render mesh_name="standard_sphere" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="marker_dropoff_point" id="13053898369336606080" active="true" position="-70 4.2 -15" rotation="0 0 0 1" scale="1.4 1.4 1.4">
+   <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="1" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
+   <render mesh_name="standard_sphere" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
   </Entity>
  </Entities>
 </World>

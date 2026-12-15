@@ -20,6 +20,7 @@ Start with [`game-docs/README.md`](game-docs/README.md). It is the index and hol
 | `game-docs/05-roadmap-and-risks.md` | Staged roadmap, risks, open questions, references |
 | `game-docs/06-missing-for-mvp.md` | Living gap register — what is still unspecified before the MVP (checkboxes) |
 | `game-docs/07-code-architecture.md` | Repo layout, engine subsystems, where Husky code goes, build/run/test commands, local engine patches |
+| `game-docs/08-mcp-quickstart.md` | Repeatable MCP runbook: boot the bridge, edit `husky_harbor` via MCP, save/verify, gotchas |
 
 **Rules for agents**
 

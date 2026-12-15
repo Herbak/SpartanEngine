@@ -30,6 +30,7 @@
 5. **[05-roadmap-and-risks.md](05-roadmap-and-risks.md)** — staged roadmap (loop test → handling spike → MVP → 1.0 → updates), risks, open questions, references.
 6. **[06-missing-for-mvp.md](06-missing-for-mvp.md)** — living checklist of the gaps still to specify before the MVP (gameplay feel spec, tuning sheet, MVP done definition, kennel loop, onboarding, audio/art, UX, production hygiene).
 7. **[07-code-architecture.md](07-code-architecture.md)** — how the repo is organised (Spartan Engine fork + game), engine subsystems, where Husky code goes, build/run/test commands, tracked assets and git workflow, local engine patches.
+8. **[08-mcp-quickstart.md](08-mcp-quickstart.md)** — repeatable MCP runbook: boot the bridge, drive `husky_harbor` (terrain, trail spline, markers, script, save, verify), gotchas learned.
 
-**Reading order:** README → 01 → 02 → 03 → 04 → 05 → 06 → 07. Each doc stands on its own.
+**Reading order:** README → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08. Each doc stands on its own.
 **For AI agents / new contributors:** also read [`../AGENTS.md`](../AGENTS.md) at the repo root.

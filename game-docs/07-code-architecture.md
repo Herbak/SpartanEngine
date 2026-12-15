@@ -167,9 +167,11 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 - `game-docs/` created (moved from `docs/` to avoid clashing with upstream engine docs), `AGENTS.md` written, `.gitignore` asset exceptions added.
 - GitHub fork created: `Herbak/SpartanEngine` (fork of PanosK92, master only). Remotes set: `origin` = SSH fork, `upstream` = original engine; SSH auth verified as `Herbak`; `master` and `husky` pushed and tracking `origin`.
 
-- First game world scaffold created via MCP: `worlds/husky_harbor.world` (camera, sun, flat terrain 512 × 512 samples @ 2 m = 1022 m, no scatter props), companion script `binaries/project/husky_harbor_resources/scripts/husky_harbor.lua`, owned terrain material `materials/terrain.xml`. Reloaded, companion script confirmed in the log, screenshot taken (`binaries/cache/mcp/blockout/thumbnails/husky_harbor.png`). World still has the starter description and flat terrain — sculpting/trails come with the handling spike.
+- First game world created via MCP: `worlds/husky_harbor.world` (camera, sun, terrain 512 × 512 @ 2 m = 1022 m, companion script `binaries/project/husky_harbor_resources/scripts/husky_harbor.lua`).
+- **MCP quickstart pass executed** (runbook: [08-mcp-quickstart.md](08-mcp-quickstart.md), helper: `tools/husky/spartan-mcp.ps1`): description + morning lighting set (`world_set_environment`); gentle hill sculpted via `terrain_sculpt` (crest ≈ 10.4 m at (0, −70)); closed trail spline `trail_harbor_loop` (8 points, **460.03 m**, 3 m wide, route-only) via `spline_create_road`; 4 marker primitives (kennel pad, hill beacon, pickup, drop-off); companion script draws a minimal HUD. Saved, reloaded from disk, play mode verified (script started/stopped, 60 fps, screenshots `husky_before.png`, `husky_pad.png`, `husky_harbor_play.png`). Terrain material regenerated as `materials/terrain_2.xml`; `terrain_sculpt.bin` tracked.
 
 **Next**
 
 - Settle `06-missing-for-mvp.md` items 1–3 (gameplay feel spec, tuning sheet, MVP done definition) — they drive the Phase 1 handling spike.
-- Handling spike in `husky_harbor`: sculpt a ~300 m trail, add a trail spline, a Lua-driven PhysX sled body with two tuning presets, 4 placeholder dogs, timer + tip HUD (see `05-roadmap-and-risks.md` Phase 1).
+- Arctic environment hook (lat/long, cold temperature amplitudes, winter palette) + 3 weather presets driven from the companion script.
+- Handling spike in `husky_harbor`: Lua-driven PhysX sled body on the trail with two tuning presets, 4 placeholder dogs, camera follow, timer + tip HUD (see `05-roadmap-and-risks.md` Phase 1).
