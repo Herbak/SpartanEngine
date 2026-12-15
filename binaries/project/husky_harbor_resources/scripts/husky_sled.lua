@@ -2,18 +2,20 @@
 -- Loaded by the companion script with dofile(). Everything here is play-spawned and
 -- removed automatically when play stops.
 --
---   * grey-box PhysX sled driven by Lua forces (urge, claw brake + reverse, steering,
---     lateral grip, slope gravity along and across the trail), frictionless against the
---     terrain so the model below owns every bit of drag
+--   * grey-box PhysX sled driven by Lua forces (lean/carve steering with low-speed
+--     pivot, Hike! urge, claw brake, snow-hook parking, lateral grip, slope gravity
+--     along and across the trail), frictionless against the terrain so the model below
+--     owns every bit of drag. There is NO reverse: brake slows then stops, and holding
+--     the stop sets the snow hook; Hike! or a lean input pulls the hook and moves on.
 --   * 4 placeholder dogs on a gangline, speed-feel chase camera (closer, dynamic FOV),
 --     fare timer/tip stub, R = reset to trail start
 --   * two handling tunings to compare, toggled with T: Arcade / Sim
 --
 -- Controls (AZERTY and QWERTY both work):
---   urge  : W or Z          brake / reverse : S
---   steer : A or Q (left), D (right)
---   T     : toggle Arcade / Sim tuning
---   R     : reset to trail start
+--   Hike!        : W or Z              brake/stop : S
+--   lean/steer   : A or Q (left), D (right)   (steer while stopped = Come gee / Come haw pivot)
+--   T            : toggle Arcade / Sim tuning
+--   R            : reset to trail start
 
 local Sled = {}
 
@@ -55,10 +57,9 @@ local TUNINGS =
         vmax        = 5.0,  -- baseline trot target (m/s)
         vmax_urge   = 8.6,  -- urged target
         brake       = 7.5,
-        vmax_reverse = 1.8,
         roll        = 0.15,
         grip        = 9.0,
-        turn_rate   = 95.0, -- deg/s at full steer
+        turn_rate   = 95.0, -- deg/s at full lean
         slope       = 0.55,
         devers      = 0.25,
     },
@@ -70,7 +71,6 @@ local TUNINGS =
         vmax        = 4.6,
         vmax_urge   = 7.6,
         brake       = 3.0,
-        vmax_reverse = 1.2,
         roll        = 0.10,
         grip        = 1.6,
         turn_rate   = 62.0,
@@ -105,6 +105,8 @@ function Sled:ResetToStart()
     self.phys:SetBodyTransform(self.start_pos, self.start_rot)
     self.phys:SetLinearVelocity(Vector3(0.0, 0.0, 0.0))
     self.phys:SetAngularVelocity(Vector3(0.0, 0.0, 0.0))
+    self.parked = false
+    self.park_timer = 0.0
 end
 
 function Sled:Start()
@@ -114,6 +116,9 @@ function Sled:Start()
     self.fares       = 0
     self.phase       = "pickup"
     self.timer       = 0.0
+    self.parked      = false
+    self.park_timer  = 0.0
+    self.was_urging  = false
 
     local dir = NEXT_POINT - TRAIL_START
     dir.y = 0.0
@@ -208,6 +213,12 @@ function Sled:Tick(dt)
     end
     local T = TUNINGS[self.tuning_name]
 
+    -- Bark callouts (log only until the audio pass).
+    if urge and not self.was_urging then
+        print("Husky Sled: Hike!")
+    end
+    self.was_urging = urge
+
     -- Zero impulse: ApplyForce wakes the body, so a resting sled still reacts to the
     -- velocity we write below (PhysX puts resting bodies to sleep).
     self.phys:ApplyForce(Vector3(0.0, 0.0, 0.0), PhysicsForce.Impulse)
@@ -227,50 +238,67 @@ function Sled:Tick(dt)
     local s  = v.x * fwd.x + v.z * fwd.z     -- forward speed m/s (+ forward)
     local sl = v.x * right.x + v.z * right.z -- lateral speed m/s (+ right)
 
-    -- Terrain shape around the sled: one sample ahead/behind and one left/right.
-    local hb = ground_y(pos.x - fwd.x * 2.4, pos.z - fwd.z * 2.4, pos.y) or pos.y
-    local ha = ground_y(pos.x + fwd.x * 2.4, pos.z + fwd.z * 2.4, pos.y) or pos.y
-    local hl = ground_y(pos.x - right.x * 1.6, pos.z - right.z * 1.6, pos.y) or pos.y
-    local hr = ground_y(pos.x + right.x * 1.6, pos.z + right.z * 1.6, pos.y) or pos.y
-    local slope_ahead = (hb - ha) / 4.8 -- positive = downhill ahead
-    local cross_right = (hr - hl) / 3.2 -- positive = rising to the right
-
-    -- Longitudinal: dog pull, claw brake (then reverse once stopped), rolling drag, slope gravity.
-    local vmax = urge and T.vmax_urge or T.vmax
-    local pull = urge and T.pull_urge or T.pull
-    local accel_f = 0.0
-    if brake then
-        if s > 0.15 then
-            accel_f = -T.brake
-        else
-            accel_f = (-T.vmax_reverse - s) * 3.0 -- back up slowly
+    -- Snow hook: braking to a stop for a beat anchors the sled ("Parked"). It stays put
+    -- even when the brake is released, until Hike! (urge) or a lean input pulls the hook.
+    if self.parked then
+        if urge or steer ~= 0.0 then
+            self.parked = false
+            self.park_timer = 0.0
+            print(urge and "Husky Sled: hook up - Hike!" or "Husky Sled: hook up - Come gee/haw")
+        end
+    elseif brake and math.abs(s) < 0.2 and math.abs(sl) < 0.3 then
+        self.park_timer = self.park_timer + dt
+        if self.park_timer > 0.4 then
+            self.parked = true
+            print("Husky Sled: snow hook set - parked")
         end
     else
-        accel_f = pull * math.max(0.0, 1.0 - s / vmax)
-    end
-    accel_f = accel_f - T.roll * s + GRAVITY * slope_ahead * T.slope
-
-    local s_new = s + accel_f * dt
-    if brake and s > 0.0 and s_new < 0.0 then
-        s_new = 0.0 -- stop first, reversing starts on the next frame
+        self.park_timer = 0.0
     end
 
-    -- Lateral: cross-slope gravity pushes sideways, runner grip damps the slide.
-    local sl_new = sl - GRAVITY * cross_right * T.devers * dt
-    sl_new = sl_new * math.exp(-T.grip * dt)
+    local abs_s = 0.0
+    if self.parked then
+        -- Hook anchored: hold position, nothing moves until released.
+        self.phys:SetLinearVelocity(Vector3(0.0, v.y, 0.0))
+        self.phys:SetAngularVelocity(Vector3(0.0, 0.0, 0.0))
+    else
+        -- Terrain shape around the sled: one sample ahead/behind and one left/right.
+        local hb = ground_y(pos.x - fwd.x * 2.4, pos.z - fwd.z * 2.4, pos.y) or pos.y
+        local ha = ground_y(pos.x + fwd.x * 2.4, pos.z + fwd.z * 2.4, pos.y) or pos.y
+        local hl = ground_y(pos.x - right.x * 1.6, pos.z - right.z * 1.6, pos.y) or pos.y
+        local hr = ground_y(pos.x + right.x * 1.6, pos.z + right.z * 1.6, pos.y) or pos.y
+        local slope_ahead = (hb - ha) / 4.8 -- positive = downhill ahead
+        local cross_right = (hr - hl) / 3.2 -- positive = rising to the right
 
-    -- Steering: yaw rate scales with speed, eases off at top speed, and keeps a low-speed
-    -- floor so the dogs can still pivot the sled when it is nearly stopped.
-    local abs_s = math.abs(s_new)
-    local speed_factor = 0.35 + 0.65 * math.min(abs_s / 1.8, 1.0)
-    local high_speed = 1.0 - 0.4 * math.min(abs_s / T.vmax_urge, 1.0)
-    local yaw_rate = math.rad(steer * T.turn_rate * speed_factor * high_speed)
-    self.phys:SetAngularVelocity(Vector3(0.0, yaw_rate, 0.0))
+        -- Longitudinal: dog pull, claw brake (slow -> stop, NO reverse), rolling drag, slope gravity.
+        local vmax = urge and T.vmax_urge or T.vmax
+        local pull = urge and T.pull_urge or T.pull
+        local accel_f = brake and -T.brake or (pull * math.max(0.0, 1.0 - s / vmax))
+        accel_f = accel_f - T.roll * s + GRAVITY * slope_ahead * T.slope
 
-    -- Write back the horizontal velocity, keep PhysX's vertical velocity (gravity/ground).
-    local vhx = fwd.x * s_new + right.x * sl_new
-    local vhz = fwd.z * s_new + right.z * sl_new
-    self.phys:SetLinearVelocity(Vector3(vhx, v.y, vhz))
+        local s_new = s + accel_f * dt
+        if brake then
+            s_new = math.max(0.0, s_new) -- claw brake stops the sled and holds it, never backs up
+        end
+
+        -- Lateral: cross-slope gravity pushes sideways, runner grip damps the slide.
+        local sl_new = sl - GRAVITY * cross_right * T.devers * dt
+        sl_new = sl_new * math.exp(-T.grip * dt)
+
+        -- Lean/carve steering: yaw rate scales with speed, eases off at top speed, and keeps
+        -- a low-speed floor so the dogs can still pivot the sled when it is nearly stopped
+        -- (steer while stopped = "Come gee / Come haw").
+        abs_s = math.abs(s_new)
+        local speed_factor = 0.35 + 0.65 * math.min(abs_s / 1.8, 1.0)
+        local high_speed = 1.0 - 0.4 * math.min(abs_s / T.vmax_urge, 1.0)
+        local yaw_rate = math.rad(steer * T.turn_rate * speed_factor * high_speed)
+        self.phys:SetAngularVelocity(Vector3(0.0, yaw_rate, 0.0))
+
+        -- Write back the horizontal velocity, keep PhysX's vertical velocity (gravity/ground).
+        local vhx = fwd.x * s_new + right.x * sl_new
+        local vhz = fwd.z * s_new + right.z * sl_new
+        self.phys:SetLinearVelocity(Vector3(vhx, v.y, vhz))
+    end
     self.speed_kmh = abs_s * 3.6
 
     -- Dog placeholders follow the gangline with a light trot bob.
@@ -332,8 +360,9 @@ function Sled:Tick(dt)
     end
 
     -- HUD.
-    Hud.Text(string.format("Sled %2.0f km/h   Tuning: %s (T)   W/Z urge, S brake-reverse, A/Q-D steer, R reset",
-        self.speed_kmh, T.label), 24, 106, 18, Vector4(1.0, 0.9, 0.6, 0.95), "regular", 0)
+    local parked = self.parked and "   [PARKED - snow hook down]" or ""
+    Hud.Text(string.format("Sled %2.0f km/h%s   Tuning: %s (T)   W/Z Hike, S brake-park, A/Q-D lean, R reset",
+        self.speed_kmh, parked, T.label), 24, 106, 18, Vector4(1.0, 0.9, 0.6, 0.95), "regular", 0)
     local fare_text
     if self.phase == "pickup" then
         fare_text = string.format("Fare: reach the pickup point   Completed: %d", self.fares)

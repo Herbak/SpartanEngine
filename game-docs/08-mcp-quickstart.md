@@ -203,6 +203,15 @@ Feedback: "no speed feeling; sometimes the sled seems blocked".
 - *Speed-feel cues:* chase camera closer and lower (5.6 m back, 2.25 m up), eases back 0.5 m at speed and widens horizontal FOV up to +16° with speed (`Camera:SetFovHorizontalDeg`); 12 render-only `trail_pole_01..12` entities created along the loop (`entity_create_primitive ... with_physics=false`) as parallax reference points.
 - Verified via MCP telemetry: urged speed now 16.5 → 24.6 km/h on the hill climb (was ~12.5 km/h); `R` returned the sled from (-42, 35) to (-9.7, 0.8, 60.6); no Lua errors; `sled_fixed_speed.png` shows the closer camera + trail pole.
 
+**Controls pass — no reverse, snow-hook parking (2026-12-15)**
+
+Reference and design: [09 — Mushing reference & controls design](09-mushing-and-controls.md). The sled prototype now follows it:
+
+- **No reverse:** `S` is the claw brake — it slows, stops and holds (`s_new = max(0, …)`), the sled never backs up.
+- **Snow-hook parking:** braking to a stop for > 0.4 s sets the hook (`snow hook set - parked`, HUD `[PARKED - snow hook down]`); the sled holds position even after `S` is released. Pressing `W`/`Z` (`Hook up - Hike!`) or a lean input (`Hook up - Come gee/haw`) pulls the hook and moves on. `R` clears the parked state too.
+- **Bark callouts** in the log for now: `Hike!` when urging from rest, hook up messages.
+- Verified via MCP: `S` held → stopped within ~0.5 s at (-11.57, 0.90, 59.22) and held there through 3 s of released brake; `Z` → `Hike!` + `hook up - Hike!`, sled drove 8 m in 2 s; after parking, `Q` → `hook up - Come gee/haw` and the sled pivoted left ~100°; `engine_set_mode edit` clean (`sled_parked_test.png`).
+
 ## 9. Next quickstarts
 
 1. Playtest both tunings (`T`), note what feels off — feeds `06-missing-for-mvp.md` items 1–3.

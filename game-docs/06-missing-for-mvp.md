@@ -26,6 +26,8 @@ Part of the [Husky docs](README.md). A living checklist of what is still unspeci
 
 We know the vibe ("arcade Crazy Taxi with sleds"); we don't yet know what the player's hands do.
 
+> **Draft in progress:** controls & orders design lives in [09 — Mushing reference & controls design](09-mushing-and-controls.md) (lean/carve, Hike, claw brake, snow-hook park, Gee/Haw at forks, On by, no reverse). Still to settle: fare timers, tip formula, camera in tight spots, results screen.
+
 - [ ] **Controls & verbs**
   - [ ] Steering: direct team steering (stick/A-D) vs musher commands vs both?
   - [ ] Speed: automatic pull, or throttle/push button, or "hike!" burst?

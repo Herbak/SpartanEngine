@@ -188,6 +188,8 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 
 - **Speed-feel + unblocking pass after first playtest** (see [08 pass 5](08-mcp-quickstart.md#8-pass-5-sled-handling-spike-2026-12-15)): markers lost their physics colliders (`entity_remove_component type=physics`); sled friction zeroed with `SetFrictionCombineMin(true)` and tunings retuned (Arcade 3.4/7.0 pull, 5.0/8.6 m/s targets, brake 7.5, roll 0.15; Sim 1.8/5.2, 4.6/7.6, brake 3.0, roll 0.10); low-speed steering floor + `S` brake-then-reverse + `R` reset + off-map auto-reset; chase cam closer/lower (5.6 m / 2.25 m), eases back at speed and widens FOV up to +16° (`Camera:SetFovHorizontalDeg`); 12 render-only `trail_pole_*` entities along the loop for parallax. MCP telemetry: urged 16.5 → 24.6 km/h on the climb (was ~12.5), `R` returns to start, no Lua errors (`sled_fixed_speed.png`).
 
+- **Mushing reference + controls pass** ([09](09-mushing-and-controls.md), [08 pass 5](08-mcp-quickstart.md#8-pass-5-sled-handling-spike-2026-12-15)): new doc 09 (real team roles, sled gear, commands; Husky controls & orders design: lean/carve, Hike, claw brake, auto snow-hook park, Gee/Haw at forks, On by, no reverse) linked from README, `AGENTS.md` and `06`. `husky_sled.lua` updated: reverse removed (`S` = claw brake that stops and holds), auto snow-hook parking after 0.4 s stopped on the brake (holds when released until `Hike!` or a lean input pulls it), `Hike!` / `hook up` log callouts, HUD shows `[PARKED - snow hook down]`. Verified via MCP (stop & hold, hook up with `Z`, `Come gee/haw` pivot with `Q`).
+
 **Next**
 
 - **Playtest the spike** (you): drive the loop with both tunings (`T`), chain fares, report what feels off — feeds `06-missing-for-mvp.md` items 1–3.
