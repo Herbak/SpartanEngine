@@ -12,12 +12,9 @@ Part of the [Husky docs](README.md). How the code, assets, build and git are org
   - `master` — mirrors upstream; never commit here.
   - `husky` — our working branch (all game work lands here).
 - **Remotes**
-  - `origin` = currently the upstream URL (`https://github.com/PanosK92/SpartanEngine.git`). Once the GitHub fork exists (under `Herbak`; not created yet at time of writing), set `origin` to the fork and keep upstream as `upstream`:
-    ```
-    git remote rename origin upstream
-    git remote add origin https://github.com/Herbak/husky.git
-    git push -u origin master husky
-    ```
+  - `origin` = `git@github.com:Herbak/SpartanEngine.git` (our fork, SSH) — push here.
+  - `upstream` = `https://github.com/PanosK92/SpartanEngine.git` (original engine) — fetch/merge from here.
+- **Published branches:** `master` and `husky` both track `origin` (pushed 2026-12-15).
 - **Git identity:** `Herbak <7942969+Herbak@users.noreply.github.com>` (repo-local config).
 - **Upstream updates** are deliberate merges (`git fetch upstream` → merge on `husky`), never auto-merge.
 - **Baseline:** cloned at commit `f25f0f024` (release tag `2026.12.15.05.35`; latest tag `2026.12.15.05.54` points at the same commit).
@@ -168,8 +165,8 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 - GPU smoke suite: **15/16 pass**. The one failure, `World.PlayRestore` ("Play stop failed to restore authored entities, hierarchy, active state or component settings"), reproduces in both headless and windowed runs and is upstream, not caused by local changes.
 - MCP bridge verified end-to-end: `--mcp-control --mcp-hidden` instance → `ping`, `engine_status`, `world_load` (`worlds/terrain_example.world`, `"loading":false`), `screenshot_take` → PNG written under `binaries/cache/mcp/blockout/thumbnails/`. Node MCP server dependencies installed (`npm install` in `tools/mcp/spartan_engine/`).
 - `game-docs/` created (moved from `docs/` to avoid clashing with upstream engine docs), `AGENTS.md` written, `.gitignore` asset exceptions added.
+- GitHub fork created: `Herbak/SpartanEngine` (fork of PanosK92, master only). Remotes set: `origin` = SSH fork, `upstream` = original engine; SSH auth verified as `Herbak`; `master` and `husky` pushed and tracking `origin`.
 
 **Next**
 
-- GitHub fork of the engine under `Herbak` (e.g. a fork named `husky`, or `SpartanEngine`) → set `origin` (fork) / `upstream`, push `master` + `husky`.
 - Create the first game world `worlds/husky_harbor.world` + `binaries/project/husky_harbor_resources/scripts/husky_harbor.lua` (via MCP: start from `empty_example.world`, add terrain, sun, a trail spline, save as `husky_harbor`).
