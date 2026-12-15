@@ -95,8 +95,41 @@ Goal: make the test pad genuinely Arctic and give it the 3-state weather layer t
 - World saved; `terrain_sculpt.bin` and `materials/terrain_2.xml` owned.
 - Ground still reads as dark tundra — snow look (particles, terrain snow) is the next visual step.
 
-## 6. Next quickstarts
+## 6. Pass 3: Snow channel and snowfall emitter (2026-12-15)
 
-1. Snow look: wire snow particles / terrain snow so the test pad reads as snow rather than dark ground.
-2. Sled prototype: PhysX rigid body on the trail, two tuning presets, camera follow, timer/tip HUD.
+Goal: stop pretending rain is snow. Keep `rain` untouched and add a sibling `snow` channel, then make the pad visibly snow.
+
+**Engine: snow channel (sibling of rain, not a replacement)**
+
+| Layer | What was added |
+|---|---|
+| `EnvironmentSettings` | `snow` 0..1 (clamped, default 0), saved as `<Environment … snow="…">`; old/upstream worlds load as 0 |
+| Cloud coupling | effective clouds = max(clouds, 0.72 + 0.26 × snow) when snow > 0 — the same overcast rule rain uses |
+| API | Lua `World.SetSnow(v)` / `World.GetSnow()`; MCP `world_set_environment snow=…`; editor Weather section **Snow** slider |
+| Untouched | `rain` and everything it drives (wetness, puddles, car drops/dirt/lens) — snow has no wetness side effects |
+
+**World: `snowfall_emitter`**
+
+- New empty entity `snowfall_emitter` + `ParticleSystem`, then `component_set id=snowfall_emitter type=particle_system property=preset value=6` (enum index for `Snow`; the name string is rejected) → saved `preset="6"`, 20 000 max particles, 2 000 base rate, 8 s life, 10 m radius.
+- Companion script presets now drive `World.SetSnow` (rain pinned to 0):
+
+| Preset | Key | Clouds | Wind | Snow | Emitter rate | Wind influence |
+|---|---|---|---|---|---|---|
+| clear | 1 | 0.30 | (3, −1) | 0.00 | 0 | 0.4 |
+| light_snow | 2 | 0.70 | (5, −2) | 0.35 | 840 | 0.96 |
+| blizzard | 3 | 1.00 | (14, −6) | 1.00 | 2400 | 2.0 |
+
+- In play the emitter follows the active camera at +8 m; in edit mode it stays at its saved spot (95, 45, 85), 7 m above the overview camera.
+
+**Verified:** reload → play → `input_inject` Alpha2 / Alpha3 → log shows snow `0.00 → 0.35 → 1.00`; snowfall visible in `husky_snow_emitter.png` (edit overview: twilight + flakes) and the play shots `husky_snow_lightsnow.png`, `husky_snow_blizzard.png`; no Lua errors.
+
+**Notes**
+
+- Play-mode camera is still the starter ground-level body camera, so play shots are horizon-level with fewer flakes; the edit overview shows the snowfall best until the sled camera exists.
+- Blizzard whiteout (fog/visibility) and ground snow cover are not wired yet — the channel is ready for them and for the snow brick.
+
+## 7. Next quickstarts
+
+1. Ground snow look + blizzard whiteout (terrain snow cover, fog/visibility).
+2. Sled prototype (handling spike): PhysX rigid body on the trail, two tuning presets, camera follow, timer/tip HUD.
 3. Snow brick stub: tiny Lua snow lookup → then the C++ snow subsystem.

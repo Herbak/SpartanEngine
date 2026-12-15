@@ -29,6 +29,7 @@ namespace spartan
         environment_node.append_attribute("wind_z") = GetWind().z;
         environment_node.append_attribute("puddliness") = GetPuddliness();
         environment_node.append_attribute("rain") = environment.rain;
+        environment_node.append_attribute("snow") = environment.snow;
         environment_node.append_attribute("cloud_coverage") = environment.cloud_coverage;
     }
     void Environment::Load(pugi::xml_node& world_node)
@@ -59,6 +60,7 @@ namespace spartan
         if (!environment_node.attribute("rain") || !environment_node.attribute("cloud_coverage")) find_light(find_light, world_node);
         environment.rain = environment_node.attribute("rain").as_float(legacy.attribute("rain").as_float(0.0f));
         environment.cloud_coverage = environment_node.attribute("cloud_coverage").as_float(legacy.attribute("cloud_coverage").as_float(environment.cloud_coverage));
+        environment.snow = environment_node.attribute("snow").as_float(0.0f); // Husky channel, absent in upstream worlds
         SetSettings(environment);
         // Older worlds have no saved wind. Restore the default instead of
         // flattening their FFT ocean or inheriting the previous world's wind.

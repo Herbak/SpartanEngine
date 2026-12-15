@@ -15,6 +15,7 @@ namespace spartan
         float annual_temperature = 18, seasonal_amplitude = 9, daily_amplitude = 4;
         float sea_level_pressure = 101325; // Pa
         float rain = 0.0f, cloud_coverage = 0.8f;
+        float snow = 0.0f; // Husky: snowfall channel 0..1, sibling of rain (no wetness/puddle side effects)
         math::Vector3 wind = math::Vector3(6.928203f, 0.0f, -4.0f);
         float puddliness = 0.0f;
     };
@@ -37,6 +38,8 @@ namespace spartan
         static void Load(pugi::xml_node& world_node);
         static float GetRain();
         static void SetRain(float value);
+        static float GetSnow();
+        static void SetSnow(float value);
         static float GetCloudCoverage();
         static void SetCloudCoverage(float value);
         static float GetCloudCoverageEffective();

@@ -198,6 +198,9 @@ namespace spartan::scripting
         WorldTable["SetPuddliness"]             = &World::SetPuddliness;
         WorldTable["SetRain"] = &Environment::SetRain;
         WorldTable["GetRain"] = &Environment::GetRain;
+        // Husky: snowfall channel (sibling of rain), 0..1.
+        WorldTable["SetSnow"] = &Environment::SetSnow;
+        WorldTable["GetSnow"] = &Environment::GetSnow;
         WorldTable["GetWetness"] = &Weather::GetWetness;
         WorldTable["SetWetness"] = &Weather::SetWetness;
         WorldTable["SetCloudCoverage"] = &Environment::SetCloudCoverage;

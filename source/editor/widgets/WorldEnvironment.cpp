@@ -396,11 +396,16 @@ void WorldEnvironment::OnTickVisible()
     {
         float cloud_coverage = Environment::GetCloudCoverage();
         float rain           = Environment::GetRain();
+        float snow           = Environment::GetSnow();
         float puddliness     = World::GetPuddliness();
         const float wind     = sqrtf(World::GetWind().x * World::GetWind().x + World::GetWind().z * World::GetWind().z);
         if (rain > 0.01f)
         {
             snprintf(summary, sizeof(summary), "clouds %.0f%% \xC2\xB7 rain %.0f%% \xC2\xB7 %.0f m/s", cloud_coverage * 100.0f, rain * 100.0f, wind);
+        }
+        else if (snow > 0.01f)
+        {
+            snprintf(summary, sizeof(summary), "clouds %.0f%% \xC2\xB7 snow %.0f%% \xC2\xB7 %.0f m/s", cloud_coverage * 100.0f, snow * 100.0f, wind);
         }
         else
         {
@@ -415,6 +420,10 @@ void WorldEnvironment::OnTickVisible()
             if (property_percent("Rain", &rain, "clouds close in, surfaces soak and puddles fill over a minute of steady rain"))
             {
                 Environment::SetRain(rain);
+            }
+            if (property_percent("Snow", &snow, "Husky snowfall channel, 0 none to 100 heavy snow; clouds close in and the snow brick reads it"))
+            {
+                Environment::SetSnow(snow);
             }
             if (property_percent("Puddles", &puddliness, "standing water on terrain and roads, pools grow out of the low spots first"))
             {

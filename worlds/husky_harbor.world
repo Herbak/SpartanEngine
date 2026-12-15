@@ -4,7 +4,7 @@
   <Resource file="materials/terrain.xml" />
   <Resource file="materials/terrain_2.xml" />
  </OwnedResources>
- <Environment utc_days="9844.96875" latitude="68.5" longitude="14.300000190734863" elevation="0" time_scale="200" north_degrees="0" annual_temperature="-8" seasonal_amplitude="6" daily_amplitude="3" sea_level_pressure="101325" wind_x="3" wind_y="0" wind_z="-1" puddliness="0" rain="0" cloud_coverage="0.300000012" />
+ <Environment utc_days="9844.96875" latitude="68.5" longitude="14.300000190734863" elevation="0" time_scale="200" north_degrees="0" annual_temperature="-8" seasonal_amplitude="6" daily_amplitude="3" sea_level_pressure="101325" wind_x="3" wind_y="0" wind_z="-1" puddliness="0" rain="0" snow="0" cloud_coverage="0.300000012" />
  <ConsoleVariables>
   <Variable name="r.atmosphere.mist_density" value="1.000000" />
   <Variable name="r.atmosphere.mist_height" value="300.000000" />
@@ -79,6 +79,9 @@
   <Entity name="marker_dropoff_point" id="13053898369336606080" active="true" position="-70 4.2 -15" rotation="0 0 0 1" scale="1.4 1.4 1.4">
    <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="1" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
    <render mesh_name="standard_sphere" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="snowfall_emitter" id="10497339084626622635" active="true" position="95 45 85" rotation="0 0 0 1" scale="1 1 1">
+   <particle_system preset="6" max_particles="20000" emission_rate="2000" lifetime="8" start_speed="0.300000012" start_size="0.0299999993" end_size="0.0299999993" start_color_r="0.949999988" start_color_g="0.949999988" start_color_b="1" start_color_a="0.800000012" end_color_r="0.899999976" end_color_g="0.899999976" end_color_b="1" end_color_a="0" gravity_modifier="-0.300000012" emission_radius="10" emission_direction_x="0" emission_direction_y="-1" emission_direction_z="0" emission_cone_angle="0.5" directional_blend="0.899999976" blend_mode="0" lighting_mode="1" render_mode="0" emissive_strength="0" soft_depth_scale="20" volume_density="1" volume_anisotropy="0.349999994" volume_shadowing="0.5" drag="0.200000003" turbulence_strength="0.300000012" wind_influence="0.349999994" velocity_inheritance="0" velocity_stretch="0" vortex_strength="0" vortex_radius="0" thermal_strength="0" thermal_decay="2.5" rollup_strength="0" wake_strength="0" churn_strength="0" collision_clearance="0" spawn_burst="0" flipbook_rows="1" flipbook_columns="1" flipbook_fps="0" effect_path="" texture_path="" />
   </Entity>
  </Entities>
 </World>

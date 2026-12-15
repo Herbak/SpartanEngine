@@ -3,17 +3,24 @@
 --   * top-level code runs before entity scripts and road generation
 --   * Start() / Tick(dt) / Stop() run while playing
 --
--- Phase 1: Arctic test pad. The weather layer below drives the engine Environment
--- (clouds, wind, precipitation placeholder) and will become the meteo input of the
--- C++ snow brick (wind -> drift, clouds/temperature -> snowfall and melt).
+-- Phase 1: Arctic test pad.
+--   * drives the engine Environment meteo channels: clouds, wind and the Husky
+--     snowfall channel (`World.SetSnow`); rain stays untouched at 0 for future use
+--   * drives the `snowfall_emitter` particle system (Snow preset) from the active preset
+--   * keys 1-3 switch weather presets while playing; the HUD shows the active preset
+-- The snow channel is the meteo input the C++ snow brick will read (wind -> drift,
+-- temperature -> snowfall/melt, snow -> accumulation).
 
 local scene = {}
 
 -- Preset applied when play starts.
 scene.active = "clear"
 
--- Sample meteo presets. `rain` is the engine's precipitation channel for now; it is a
--- stand-in until snow particles and the snow brick own real snowfall.
+-- Snowfall emitter emission rate at snow = 1.0 (the Snow particle preset lives on the
+-- `snowfall_emitter` entity; ~20000 particles at 8 s lifetime saturate around this rate).
+local SNOW_EMITTER_RATE = 2400.0
+
+-- Sample meteo presets: clouds 0..1, wind m/s, snow 0..1.
 local PRESETS =
 {
     clear =
@@ -21,21 +28,21 @@ local PRESETS =
         label  = "Clear & cold",
         clouds = 0.30,
         wind   = Vector3(3.0, 0.0, -1.0),
-        rain   = 0.0,
+        snow   = 0.0,
     },
     light_snow =
     {
         label  = "Light snow",
-        clouds = 0.80,
+        clouds = 0.70,
         wind   = Vector3(5.0, 0.0, -2.0),
-        rain   = 0.15,
+        snow   = 0.35,
     },
     blizzard =
     {
         label  = "Blizzard",
         clouds = 1.0,
         wind   = Vector3(14.0, 0.0, -6.0),
-        rain   = 0.50,
+        snow   = 1.0,
     },
 }
 
@@ -49,15 +56,26 @@ function scene:ApplyPreset(name)
     self.active = name
     World.SetCloudCoverage(preset.clouds)
     World.SetWind(preset.wind)
-    World.SetRain(preset.rain)
+    World.SetSnow(preset.snow)
+    World.SetRain(0.0)       -- rain stays a separate channel, unused for snow weather
     World.SetPuddliness(0.0)
 
-    print(string.format("Husky Harbor: weather preset -> %s (clouds %.2f, wind %.1f m/s, precip %.2f)",
-        name, preset.clouds, preset.wind:Length(), preset.rain))
+    if self.fx then
+        self.fx:SetEmissionRate(SNOW_EMITTER_RATE * preset.snow)
+        self.fx:SetWindInfluence(0.4 + 1.6 * preset.snow)
+    end
+
+    print(string.format("Husky Harbor: weather preset -> %s (clouds %.2f, wind %.1f m/s, snow %.2f)",
+        name, preset.clouds, preset.wind:Length(), preset.snow))
 end
 
 function scene:Start()
     self.elapsed = 0.0
+    self.emitter = World.GetEntityByName("snowfall_emitter")
+    self.fx = self.emitter and self.emitter:GetComponent(ComponentType.ParticleSystem) or nil
+    if not self.fx then
+        print("Husky Harbor: warning - snowfall_emitter particle system not found")
+    end
     self:ApplyPreset(self.active or "clear")
     print("Husky Harbor: companion script started")
 end
@@ -70,10 +88,20 @@ function scene:Tick(dt)
     if Input.GetKeyDown(KeyCode.Alpha2) then self:ApplyPreset("light_snow") end
     if Input.GetKeyDown(KeyCode.Alpha3) then self:ApplyPreset("blizzard") end
 
+    -- Keep the snowfall volume centred a few metres above the active camera.
+    if self.emitter then
+        local camera = World.GetCameraEntity()
+        if camera then
+            local p = camera:GetPosition()
+            self.emitter:SetPosition(Vector3(p.x, p.y + 8.0, p.z))
+        end
+    end
+
     -- Immediate-mode HUD.
     local preset = PRESETS[self.active] or PRESETS.clear
     Hud.Text("Husky Harbor - test pad", 24, 20, 22, Vector4(0.95, 0.97, 1.0, 1.0), "regular", 0)
-    Hud.Text(string.format("Weather: %s   Air: %.1f C", preset.label, World.GetAirTemperature()), 24, 50, 18, Vector4(0.85, 0.92, 1.0, 0.9), "regular", 0)
+    Hud.Text(string.format("Weather: %s   Air: %.1f C   Snow: %.0f%%",
+        preset.label, World.GetAirTemperature(), World.GetSnow() * 100.0), 24, 50, 18, Vector4(0.85, 0.92, 1.0, 0.9), "regular", 0)
     Hud.Text(string.format("%.1f s", self.elapsed), 24, 78, 16, Vector4(0.95, 0.97, 1.0, 0.75), "regular", 0)
 end
 

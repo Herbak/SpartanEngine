@@ -2599,6 +2599,18 @@ namespace spartan
                 changed = true;
             }
 
+            if (const std::optional<std::string> snow = get_argument(request, "snow"))
+            {
+                float parsed = 0.0f;
+                if (!parse_float(*snow, parsed) || parsed < 0.0f || parsed > 1.0f)
+                {
+                    return json_error("invalid snow (0 none .. 1 heavy snowfall)");
+                }
+
+                Environment::SetSnow(parsed);
+                changed = true;
+            }
+
             // Location, climate and clock speed are EnvironmentSettings fields (normally only editable
             // in the World Environment panel): read, bound-check and write them back in one go.
             {

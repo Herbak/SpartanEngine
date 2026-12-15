@@ -40,6 +40,7 @@ namespace spartan
         value.daily_amplitude = float(finite(value.daily_amplitude, 4, 0, 20));
         value.sea_level_pressure = float(finite(value.sea_level_pressure, 101325, 87000, 108500));
         value.rain = float(finite(value.rain, settings.rain, 0, 1));
+        value.snow = float(finite(value.snow, settings.snow, 0, 1));
         value.cloud_coverage = float(finite(value.cloud_coverage, settings.cloud_coverage, 0, 1));
         SetWind(value.wind);
         SetPuddliness(value.puddliness);
@@ -48,12 +49,18 @@ namespace spartan
     }
     float Environment::GetRain() { std::lock_guard lock(environment_mutex); return settings.rain; }
     void Environment::SetRain(float value) { std::lock_guard lock(environment_mutex); auto next = GetSettings(); next.rain = value; SetSettings(next); }
+    // Husky: independent snowfall channel, rain keeps its wetness/puddle meaning.
+    float Environment::GetSnow() { std::lock_guard lock(environment_mutex); return settings.snow; }
+    void Environment::SetSnow(float value) { std::lock_guard lock(environment_mutex); auto next = GetSettings(); next.snow = value; SetSettings(next); }
     float Environment::GetCloudCoverage() { std::lock_guard lock(environment_mutex); return settings.cloud_coverage; }
     void Environment::SetCloudCoverage(float value) { std::lock_guard lock(environment_mutex); auto next = GetSettings(); next.cloud_coverage = value; SetSettings(next); }
     float Environment::GetCloudCoverageEffective()
     {
         std::lock_guard lock(environment_mutex);
-        return settings.rain > 0.0f ? std::max(settings.cloud_coverage, 0.72f + 0.26f * settings.rain) : settings.cloud_coverage;
+        float clouds = settings.cloud_coverage;
+        if (settings.rain > 0.0f) clouds = std::max(clouds, 0.72f + 0.26f * settings.rain);
+        if (settings.snow > 0.0f) clouds = std::max(clouds, 0.72f + 0.26f * settings.snow);
+        return clouds;
     }
     double Environment::GetDays(bool real_time)
     {
