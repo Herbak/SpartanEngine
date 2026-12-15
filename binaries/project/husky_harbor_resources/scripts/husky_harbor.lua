@@ -13,6 +13,9 @@
 
 local scene = {}
 
+-- Sled handling prototype (Phase 1 handling spike), lives in its own file.
+local Sled = dofile("project/husky_harbor_resources/scripts/husky_sled.lua")
+
 -- Preset applied when play starts (light snowfall so playtests always show snow).
 scene.active = "light_snow"
 
@@ -105,6 +108,7 @@ function scene:Start()
     }
 
     self:ApplyPreset(self.active or "light_snow")
+    Sled:Start()
     print("Husky Harbor: companion script started")
 end
 
@@ -125,15 +129,20 @@ function scene:Tick(dt)
         end
     end
 
+    -- Sled prototype: physics, dogs, chase camera, fare stub, its own HUD lines.
+    Sled:Tick(dt)
+
     -- Immediate-mode HUD.
     local preset = PRESETS[self.active] or PRESETS.clear
     Hud.Text("Husky Harbor - test pad", 24, 20, 22, Vector4(0.95, 0.97, 1.0, 1.0), "regular", 0)
     Hud.Text(string.format("Weather: %s   Air: %.1f C   Snow: %.0f%%",
         preset.label, World.GetAirTemperature(), World.GetSnow() * 100.0), 24, 50, 18, Vector4(0.85, 0.92, 1.0, 0.9), "regular", 0)
-    Hud.Text(string.format("%.1f s", self.elapsed), 24, 78, 16, Vector4(0.95, 0.97, 1.0, 0.75), "regular", 0)
+    Hud.Text(string.format("%.1f s   [1] clear  [2] light snow  [3] blizzard", self.elapsed), 24, 78, 16, Vector4(0.95, 0.97, 1.0, 0.75), "regular", 0)
 end
 
 function scene:Stop()
+    Sled:Stop()
+
     -- Put the authored edit-mode look back (the engine restores the Environment itself).
     if self.fx then
         if self.edit_emission then self.fx:SetEmissionRate(self.edit_emission) end

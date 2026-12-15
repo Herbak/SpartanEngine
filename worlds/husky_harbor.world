@@ -4,7 +4,7 @@
   <Resource file="materials/terrain.xml" />
   <Resource file="materials/terrain_2.xml" />
  </OwnedResources>
- <Environment utc_days="9844.96875" latitude="68.5" longitude="14.300000190734863" elevation="0" time_scale="200" north_degrees="0" annual_temperature="-8" seasonal_amplitude="6" daily_amplitude="3" sea_level_pressure="101325" wind_x="3" wind_y="0" wind_z="-1" puddliness="0" rain="0" snow="0" cloud_coverage="0.300000012" />
+ <Environment utc_days="9844.96875" latitude="68.5" longitude="14.300000190734863" elevation="0" time_scale="1" north_degrees="0" annual_temperature="-8" seasonal_amplitude="6" daily_amplitude="3" sea_level_pressure="101325" wind_x="3" wind_y="0" wind_z="-1" puddliness="0" rain="0" snow="0" cloud_coverage="0.300000012" />
  <ConsoleVariables>
   <Variable name="r.atmosphere.mist_density" value="0.800000" />
   <Variable name="r.atmosphere.mist_height" value="300.000000" />
@@ -15,7 +15,7 @@
  <Entities>
   <Entity name="physics_body_camera" id="1001000000000000001" active="true" position="0 2 -10" rotation="0 0 0 1" scale="1 1 1">
    <physics mass="1" friction="1" friction_rolling="0.800000012" restitution="0.100000001" is_static="false" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="6" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
-   <Entity name="component_camera" id="1001000000000000002" active="true" position="95 36 95" rotation="0.0288517 -0.948998 0.0911336 0.30044" scale="1 1 1">
+   <Entity name="component_camera" id="1001000000000000002" active="true" position="95 36 95" rotation="0.028853 -0.948998 0.0911376 0.30044" scale="1 1 1">
     <camera flags="17" preset="3" exposure_mode="1" auto_exposure_adaptation_speed="1" auto_exposure_compensation="0" aperture="5.5999999" shutter_speed="0.00800000038" iso="400" fov_horizontal="1.39626288" aspect_ratio_override="0" near_plane="0.100000001" far_plane="10000" projection="0" mouse_sensitivity="0.200000003" mouse_smoothing="0.5" />
    </Entity>
   </Entity>
@@ -49,7 +49,7 @@
      <layer name="" mesh_path="" mesh_variants="" habitat="0" material_folder="" enabled="false" kind="0" mountain_rocks="false" formation_spacing="300" formation_length="300" formation_width="130" formation_height="90" formation_jitter="15" embed_fraction="0.449999988" coating="0" coating_scale="3" density="8" max_per_tile="0" seed="0" slope_min="0" slope_max="35" slope_bias="0" height_min="1" height_max="100000" height_fade="0" curvature="0" flow="0" occlusion="0" insolation="0" wear="0" deposition="0" talus="0" ground_mask="0" mask_channel="-1" mask_min="0" clump_radius="0" clump_count="1" clump_raggedness="1" clump_coverage="0" clump_invert="false" mesh_scale="1" size_min="0.800000012" size_max="1.20000005" size_from_slope="0" size_from_altitude="0" altitude_span="180" giant_chance="0" giant_size="0" align_to_normal="1" surface_offset="0.0500000007" sink="0" blend_height="1" blend_sharpness="0.5" render_distance="0" shadow_distance="150" foliage_tint_r="-1" foliage_tint_g="-1" foliage_tint_b="-1" foliage_scattering="0.349999994" grass_ring_0="55" grass_ring_1="180" grass_ring_2="500" grass_cell_0="0.360000014" grass_cell_1="0.819999993" grass_cell_2="2.0999999" flags="8" />
     </scatter>
     <platforms>
-     <platform entity_id="12564904377185052459" min_x="-5" min_z="65" max_x="5" max_z="75" center_x="0" center_z="70" half_x="5" half_z="5" yaw="0" height="0.515000045" margin="2" anchor_x="0" anchor_y="0.600000024" anchor_z="70" anchor_qx="0" anchor_qy="0" anchor_qz="0" anchor_qw="1" />
+     <platform entity_id="12564904377185052459" min_x="-5" min_z="65" max_x="5" max_z="75" center_x="0" center_z="70" half_x="5" half_z="5" yaw="0" height="0.195000023" margin="2" anchor_x="0" anchor_y="0.280000001" anchor_z="70" anchor_qx="0" anchor_qy="0" anchor_qz="0" anchor_qw="1" />
     </platforms>
    </terrain>
   </Entity>
@@ -64,7 +64,7 @@
    <Entity name="spline_point_6" id="6181656593463253522" active="true" position="70 1.85 -65" rotation="0 0 0 1" scale="1 1 1" />
    <Entity name="spline_point_7" id="6181652471850390672" active="true" position="40 0.21 -15" rotation="0 0 0 1" scale="1 1 1" />
   </Entity>
-  <Entity name="marker_kennel_pad" id="12564904377185052459" active="true" position="0 0.6 70" rotation="0 0 0 1" scale="8 0.25 8">
+  <Entity name="marker_kennel_pad" id="12564904377185052459" active="true" position="0 0.28 70" rotation="0 0 0 1" scale="8 0.06 8">
    <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="0" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
    <render mesh_name="standard_cube" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
   </Entity>
@@ -81,7 +81,7 @@
    <render mesh_name="standard_sphere" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
   </Entity>
   <Entity name="snowfall_emitter" id="10497339084626622635" active="true" position="95 45 85" rotation="0 0 0 1" scale="1 1 1">
-   <particle_system preset="6" max_particles="20000" emission_rate="2000" lifetime="8" start_speed="0.300000012" start_size="0.0299999993" end_size="0.0299999993" start_color_r="0.949999988" start_color_g="0.949999988" start_color_b="1" start_color_a="0.800000012" end_color_r="0.899999976" end_color_g="0.899999976" end_color_b="1" end_color_a="0" gravity_modifier="-0.300000012" emission_radius="10" emission_direction_x="0" emission_direction_y="-1" emission_direction_z="0" emission_cone_angle="0.5" directional_blend="0.899999976" blend_mode="0" lighting_mode="1" render_mode="0" emissive_strength="0" soft_depth_scale="20" volume_density="1" volume_anisotropy="0.349999994" volume_shadowing="0.5" drag="0.200000003" turbulence_strength="0.300000012" wind_influence="0.349999994" velocity_inheritance="0" velocity_stretch="0" vortex_strength="0" vortex_radius="0" thermal_strength="0" thermal_decay="2.5" rollup_strength="0" wake_strength="0" churn_strength="0" collision_clearance="0" spawn_burst="0" flipbook_rows="1" flipbook_columns="1" flipbook_fps="0" effect_path="" texture_path="" />
+   <particle_system preset="0" max_particles="20000" emission_rate="2000" lifetime="8" start_speed="0.300000012" start_size="0.0299999993" end_size="0.0299999993" start_color_r="0.949999988" start_color_g="0.949999988" start_color_b="1" start_color_a="0.800000012" end_color_r="0.899999976" end_color_g="0.899999976" end_color_b="1" end_color_a="0" gravity_modifier="-0.300000012" emission_radius="10" emission_direction_x="0" emission_direction_y="-1" emission_direction_z="0" emission_cone_angle="0.5" directional_blend="0.899999976" blend_mode="0" lighting_mode="1" render_mode="0" emissive_strength="0" soft_depth_scale="20" volume_density="1" volume_anisotropy="0.349999994" volume_shadowing="0.5" drag="0.200000003" turbulence_strength="0.300000012" wind_influence="0.349999994" velocity_inheritance="0" velocity_stretch="0" vortex_strength="0" vortex_radius="0" thermal_strength="0" thermal_decay="2.5" rollup_strength="0" wake_strength="0" churn_strength="0" collision_clearance="0" spawn_burst="0" flipbook_rows="1" flipbook_columns="1" flipbook_fps="0" effect_path="" texture_path="" />
   </Entity>
  </Entities>
 </World>

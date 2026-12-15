@@ -164,8 +164,38 @@ Goal: make the ground read as snow and let the blizzard close the horizon.
 - *Flakes vanished after stopping play* because the engine's `PlaySession::StopFast()` restores poses, terrain and the Environment, but **not component properties or console cvars** — the emitter stayed at rate 0 and mist stayed at the last preset's values. The companion script now snapshots the edit-mode baseline in `Start()` (`fx:GetEmissionRate()`, `fx:GetWindInfluence()`, `Console.Get("r.atmosphere.mist_*")`) and restores it in `Stop()`.
 - Verified via MCP: play → `light_snow` applied → keys 1/3 switch → stop → `emission_rate` back to `2000`, mist `0.80 / 300 / 1.0`, edit overview shows falling snow again (`husky_after_play.png`, `husky_fix_play_lightsnow.png`).
 
-## 8. Next quickstarts
+## 8. Pass 5: Sled handling spike (2026-12-15)
 
-1. Sled prototype (handling spike): PhysX rigid body on the trail, two tuning presets, camera follow, timer/tip HUD.
-2. Snow brick stub: tiny Lua snow lookup → then the C++ snow subsystem.
-3. Ground snow tied to the snow channel + blizzard whiteout tuning + far-distance precipitation.
+Goal: a driveable grey-box sled on `trail_harbor_loop` with two tunings to compare (Arcade vs Sim) — the Phase 1 go/no-go test.
+
+**Engine hook** (logged in [07 §7](07-code-architecture.md)): `source/scripting/ScriptingComponentsPhysics.cpp` gains Lua `PhysicsForce` + `Physics:ApplyForce(force, mode)`, `GetAngularVelocity`, `SetRotationLock(x, y, z)`, `SetPositionLock(x, y, z)`. `ApplyForce` also wakes a resting PhysX body — the script sends a zero impulse every tick, because `SetLinearVelocity` alone does not wake a sleeping body (a resting sled froze until it was woken).
+
+**Script module `husky_sled.lua`** (play-spawned, `dofile`d by the companion script):
+- `sled_runtime`: 0.8 × 0.35 × 2.2 m box, 120 kg, `BodyType.Box`, friction 0.05, rotation locked to yaw (`SetRotationLock(true, false, true)`).
+- Per-frame force model: dog pull toward target speed (taper `1 − s/vmax`), claw-brake decel, rolling drag, slope gravity along the trail (sample ahead/behind) plus cross-slope gravity across it (sample left/right) via 4 raycasts, runner grip `exp(−grip·dt)` damping lateral slide, yaw rate `steer·turn_rate·speedFactor·highSpeed`; horizontal velocity written back, vertical left to PhysX.
+- 4 placeholder dogs (`dog_placeholder_1..4`) at gangline offsets (2.6 / 4.4 m ahead, ±0.55 m) with trot bob; chase camera `sled_camera_runtime` via `World.SetActiveCamera` (released on stop).
+- Fare stub: reach `marker_pickup_point` → 90 s timer → reach `marker_dropoff_point` → tip = time left; HUD shows speed, tuning and fare status.
+- Controls (both layouts active, remap in `KEYS`): urge `W`/`Z`, brake `S`, left `A`/`Q`, right `D`, tuning `T`. Weather keys `1–3` unchanged.
+
+**Handling tunings**
+
+| | pull / urge (m/s²) | vmax / urged (m/s) | brake (m/s²) | lateral grip (1/s) | turn rate (°/s) | slope / devers |
+|---|---|---|---|---|---|---|
+| Arcade | 3.2 / 5.6 | 6.2 / 8.3 | 6.5 | 9.0 | 95 | 0.55 / 0.25 |
+| Sim | 2.2 / 4.0 | 5.6 / 7.2 | 3.2 | 1.6 | 62 | 1.0 / 1.0 |
+
+**World edits:** `marker_kennel_pad` flattened (`position 0,0.28,70`, `scale 8,0.06,8`) so the sled no longer catches the slab edge; clock set to `time_scale=1` (200× ran from twilight into polar night within one playtest); sled spawn moved off the pad to (-8, 62), heading along the loop.
+
+**Verified via MCP** (hidden instance, `input_inject`, sampling `entity_find`):
+- `Z` held 6 s: steady acceleration from rest along heading ≈ −130°, pitch/roll stay 0.0 (yaw lock works).
+- `S`: stops within ~1 s and holds; after resting, `Z` accelerates again (wake works).
+- `D` while moving: yaw −127° → −31° (right); after `T` (sim) `Q`: −31° → −83° (left); log shows `Husky Sled: ready (tuning: arcade)` and `tuning -> sim`.
+- `engine_set_mode edit`: clean stop, play-spawned entities removed, edit look restored (`sled_run_1.png`, `sled_run_2.png`).
+
+**Known for the playtest:** snow state does not affect physics yet; sled cannot tip/jackknife; dogs/sled are plain boxes; camera is a basic smoothed chase cam; dogs trot automatically (baseline pull), `Z`/`W` urges and `S` brakes.
+
+## 9. Next quickstarts
+
+1. Playtest both tunings (`T`), note what feels off — feeds `06-missing-for-mvp.md` items 1–3.
+2. Snow brick stub: tiny Lua snow lookup for sled feel (powder / packed / ice) → then the C++ snow subsystem.
+3. Snow-look polish: tie ground snow to the `snow` channel, tune blizzard whiteout, far-distance precipitation.

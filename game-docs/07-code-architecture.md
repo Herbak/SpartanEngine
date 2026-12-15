@@ -156,6 +156,7 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 | `source/scripting/ScriptingWorld.cpp` | `World.SetSnow`, `World.GetSnow` | Lua reads/writes the snow channel (companion script presets, future snow brick). |
 | `source/editor/widgets/WorldEnvironment.cpp` | **Snow** slider in the Weather section (next to Rain, shown in the section summary) | Manual control of the channel from the editor. |
 | `source/mcp/McpCommands.cpp` (`terrain_layers_set` / `terrain_layers_get`) | Optional `level_snow` arg (snow line in metres → `Terrain::SetSnowLevel`), reported as `level_snow` in the layers state | The terrain snow layer's weight is gated by the snow line (default **400 m**); the Arctic test pad is ~0–13 m, so no snow could appear until the line is moved below sea level. |
+| `source/scripting/ScriptingComponentsPhysics.cpp` | Lua additions: `PhysicsForce` enum + `Physics:ApplyForce(force, mode)`, `GetAngularVelocity`, `SetRotationLock(x, y, z)`, `SetPositionLock(x, y, z)` | Handling spike: the Lua sled needs a wake-up call (zero-impulse `ApplyForce` wakes a resting PhysX body, which `SetLinearVelocity` alone does not) and yaw-only steering (`SetRotationLock(true, false, true)`) so it cannot tip yet. |
 
 ## 8. Current state
 
@@ -182,8 +183,10 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 
 - **Ground snow + blizzard mist** (see [08 pass 4](08-mcp-quickstart.md#7-pass-4-ground-snow-and-blizzard-mist-2026-12-15)): terrain snow line moved below sea level (`level_snow=-300`, `snow_amount=2.5`) so the built-in snow layer now covers the test pad (`husky_harbor_clear.png`); companion script presets also drive visibility via `Console.Set` on `r.atmosphere.mist_density / mist_height / ground_mist` (clear 0.80/300/1.0, light_snow 1.60/180/1.2, blizzard 6.0/40/2.0). Saved with clear baseline, reloaded, play-mode key injection verified (log shows all 3 presets, no errors; `husky_play_lightsnow.png`, `husky_play_blizzard.png`).
 
+- **Sled handling spike** (see [08 pass 5](08-mcp-quickstart.md#8-pass-5-sled-handling-spike-2026-12-15)): Lua additions to `Physics` (`ApplyForce` + `PhysicsForce`, `GetAngularVelocity`, `SetRotationLock/SetPositionLock`); new play-spawned module `binaries/project/husky_harbor_resources/scripts/husky_sled.lua` (dofile'd by the companion): grey-box 120 kg PhysX sled, 4 placeholder dogs, chase camera, 90 s pickup→drop-off fare stub with tip, `Arcade`/`Sim` tunings on `T`, keys **AZERTY + QWERTY** (`Z`/`W` urge, `S` brake, `Q`/`A` left, `D` right). World: kennel pad flattened flush with snow; clock set to `time_scale=1` (200× ran a whole day into polar night during a playtest). Verified via MCP key injection: accelerates, brakes to a stop, restarts after rest (wake), steers right with `D` / left with `Q`, `T` prints `tuning -> sim`; edit-mode state restored on stop (`sled_run_1.png`, `sled_run_2.png`).
+
 **Next**
 
-- Settle `06-missing-for-mvp.md` items 1–3 (gameplay feel spec, tuning sheet, MVP done definition) — they drive the Phase 1 handling spike.
-- Handling spike in `husky_harbor`: Lua-driven PhysX sled body on the trail with two tuning presets, 4 placeholder dogs, camera follow, timer + tip HUD (see `05-roadmap-and-risks.md` Phase 1).
-- Snow brick stub + snow-look polish: tie ground snow amount to the snow channel/per-zone state later; tune blizzard whiteout; far-distance precipitation.
+- **Playtest the spike** (you): drive the loop with both tunings (`T`), chain fares, report what feels off — feeds `06-missing-for-mvp.md` items 1–3.
+- Snow brick stub: tiny Lua snow lookup for sled feel (powder / packed / ice multipliers) → then the C++ snow subsystem reading the `snow` channel.
+- Snow look polish: tie ground snow amount to the snow channel; tune blizzard whiteout; far-distance precipitation; better dog/sled placeholders later.

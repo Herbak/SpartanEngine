@@ -49,6 +49,12 @@ namespace spartan::scripting
                 {"None",          ClothPinMode::None}
             });
 
+            // Husky: force application from Lua (dogs pull, lateral grip, claw brake).
+            visual::enumeration<PhysicsForce>(State, "PhysicsForce", {
+                {"Constant", PhysicsForce::Constant},
+                {"Impulse",  PhysicsForce::Impulse}
+            });
+
             visual::usertype<Physics>(State, "Physics",
                 sol::base_classes,              sol::bases<Component>(),
                 "GetMass",                      &Physics::GetMass,
@@ -62,6 +68,10 @@ namespace spartan::scripting
                 "SetLinearVelocity",            &Physics::SetLinearVelocity,
                 "GetLinearVelocity",            &Physics::GetLinearVelocity,
                 "SetAngularVelocity",           &Physics::SetAngularVelocity,
+                "GetAngularVelocity",           &Physics::GetAngularVelocity,
+                "ApplyForce",                   [](Physics& self, const Vector3& force, PhysicsForce mode) { self.ApplyForce(force, mode); },
+                "SetRotationLock",              [](Physics& self, bool x, bool y, bool z) { self.SetRotationLock(Vector3(x ? 1.0f : 0.0f, y ? 1.0f : 0.0f, z ? 1.0f : 0.0f)); },
+                "SetPositionLock",              [](Physics& self, bool x, bool y, bool z) { self.SetPositionLock(Vector3(x ? 1.0f : 0.0f, y ? 1.0f : 0.0f, z ? 1.0f : 0.0f)); },
                 "SetCenterOfMass",              &Physics::SetCenterOfMass,
                 "GetCenterOfMass",              &Physics::GetCenterOfMass,
                 "GetCapsuleVolume",             &Physics::GetCapsuleVolume,
