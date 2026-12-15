@@ -1992,6 +1992,16 @@ namespace spartan
         }
     }
 
+    void Physics::SetFrictionCombineMin(bool enabled)
+    {
+        // The combine mode lives on the PhysX material; the pair takes the stronger mode of the
+        // two materials, so eMIN here makes our low friction win against typical terrain materials.
+        if (PxMaterial* material = static_cast<PxMaterial*>(m_material))
+        {
+            material->setFrictionCombineMode(enabled ? PxCombineMode::eMIN : PxCombineMode::eAVERAGE);
+        }
+    }
+
     void Physics::SetCenterOfMass(const Vector3& center_of_mass)
     {
         if (m_body_type == BodyType::Controller)

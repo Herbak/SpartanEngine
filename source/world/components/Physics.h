@@ -160,6 +160,10 @@ namespace spartan
         void SetRotationLock(const math::Vector3& lock);
         math::Vector3 GetRotationLock() const { return m_rotation_lock; }
 
+        // Husky: how this body's friction combines with other surfaces (PhysX averages by default,
+        // eMIN lets a frictionless controller body like the sled ignore terrain friction)
+        void SetFrictionCombineMin(bool enabled);
+
         // center of mass
         void SetCenterOfMass(const math::Vector3& center_of_mass);
         const math::Vector3& GetCenterOfMass() const { return m_center_of_mass; }

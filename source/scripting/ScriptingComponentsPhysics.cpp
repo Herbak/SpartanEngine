@@ -72,6 +72,7 @@ namespace spartan::scripting
                 "ApplyForce",                   [](Physics& self, const Vector3& force, PhysicsForce mode) { self.ApplyForce(force, mode); },
                 "SetRotationLock",              [](Physics& self, bool x, bool y, bool z) { self.SetRotationLock(Vector3(x ? 1.0f : 0.0f, y ? 1.0f : 0.0f, z ? 1.0f : 0.0f)); },
                 "SetPositionLock",              [](Physics& self, bool x, bool y, bool z) { self.SetPositionLock(Vector3(x ? 1.0f : 0.0f, y ? 1.0f : 0.0f, z ? 1.0f : 0.0f)); },
+                "SetFrictionCombineMin",        &Physics::SetFrictionCombineMin,
                 "SetCenterOfMass",              &Physics::SetCenterOfMass,
                 "GetCenterOfMass",              &Physics::GetCenterOfMass,
                 "GetCapsuleVolume",             &Physics::GetCapsuleVolume,

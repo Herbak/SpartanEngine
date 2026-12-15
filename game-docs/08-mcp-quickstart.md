@@ -192,7 +192,16 @@ Goal: a driveable grey-box sled on `trail_harbor_loop` with two tunings to compa
 - `D` while moving: yaw −127° → −31° (right); after `T` (sim) `Q`: −31° → −83° (left); log shows `Husky Sled: ready (tuning: arcade)` and `tuning -> sim`.
 - `engine_set_mode edit`: clean stop, play-spawned entities removed, edit look restored (`sled_run_1.png`, `sled_run_2.png`).
 
-**Known for the playtest:** snow state does not affect physics yet; sled cannot tip/jackknife; dogs/sled are plain boxes; camera is a basic smoothed chase cam; dogs trot automatically (baseline pull), `Z`/`W` urges and `S` brakes.
+**Known for the playtest:** snow state does not affect physics yet; sled cannot tip/jackknife; dogs/sled are plain boxes; dogs trot automatically (baseline pull), `Z`/`W` urges and `S` brakes.
+
+**Follow-up after first playtest — speed feel + unblocking (2026-12-15)**
+
+Feedback: "no speed feeling; sometimes the sled seems blocked".
+
+- *Blocked:* the markers had been created with default physics colliders (the pickup / drop-off spheres sat right on the targets) → their Physics components were removed with `entity_remove_component id=marker_* type=physics` (pure visual triggers now). Steering got a low-speed floor (`0.35 + 0.65·min(|s|/1.8, 1)`) so the dogs can pivot the sled when nearly stopped; `S` brakes, then reverses once stopped (`vmax_reverse` 1.8 arcade / 1.2 sim m/s); `R` resets to the trail start; leaving the map bounds (`|x|` or `|z|` > 480 m, `y` < −25) auto-resets.
+- *Speed:* PhysX contact friction was draining ~2.5 m/s² (box friction 0.05 combined with the terrain material by averaging). Added `Physics::SetFrictionCombineMin(bool)` (sets the body material's `frictionCombineMode` to `eMIN`; Lua `Physics:SetFrictionCombineMin`), set the sled's friction and rolling friction to 0 → the Lua model owns all drag. Retuned: Arcade pull 3.4 / urge 7.0, targets 5.0 / 8.6 m/s, brake 7.5, roll 0.15; Sim pull 1.8 / urge 5.2, targets 4.6 / 7.6, brake 3.0, roll 0.10.
+- *Speed-feel cues:* chase camera closer and lower (5.6 m back, 2.25 m up), eases back 0.5 m at speed and widens horizontal FOV up to +16° with speed (`Camera:SetFovHorizontalDeg`); 12 render-only `trail_pole_01..12` entities created along the loop (`entity_create_primitive ... with_physics=false`) as parallax reference points.
+- Verified via MCP telemetry: urged speed now 16.5 → 24.6 km/h on the hill climb (was ~12.5 km/h); `R` returned the sled from (-42, 35) to (-9.7, 0.8, 60.6); no Lua errors; `sled_fixed_speed.png` shows the closer camera + trail pole.
 
 ## 9. Next quickstarts
 

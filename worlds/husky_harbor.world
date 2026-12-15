@@ -65,23 +65,55 @@
    <Entity name="spline_point_7" id="6181652471850390672" active="true" position="40 0.21 -15" rotation="0 0 0 1" scale="1 1 1" />
   </Entity>
   <Entity name="marker_kennel_pad" id="12564904377185052459" active="true" position="0 0.28 70" rotation="0 0 0 1" scale="8 0.06 8">
-   <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="0" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
    <render mesh_name="standard_cube" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
   </Entity>
   <Entity name="marker_hill_beacon" id="12609492882678799919" active="true" position="10 12 -85" rotation="0 0 0 1" scale="0.4 3 0.4">
-   <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="3" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
    <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
   </Entity>
   <Entity name="marker_pickup_point" id="12652748040617531914" active="true" position="70 2.6 5" rotation="0 0 0 1" scale="1.4 1.4 1.4">
-   <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="1" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
    <render mesh_name="standard_sphere" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
   </Entity>
   <Entity name="marker_dropoff_point" id="13053898369336606080" active="true" position="-70 4.2 -15" rotation="0 0 0 1" scale="1.4 1.4 1.4">
-   <physics mass="1" friction="0.400000006" friction_rolling="0.400000006" restitution="0.200000003" is_static="true" is_kinematic="false" position_lock_x="0" position_lock_y="0" position_lock_z="0" rotation_lock_x="0" rotation_lock_y="0" rotation_lock_z="0" center_of_mass_x="0" center_of_mass_y="0" center_of_mass_z="0" use_convex_hull="false" distance_streaming="true" body_type="1" cloth_stiffness="0.899999976" cloth_damping="0.00999999978" cloth_bending="0.300000012" cloth_iterations="8" cloth_wind_enabled="true" cloth_pin_direction_x="0" cloth_pin_direction_y="1" cloth_pin_direction_z="0" cloth_pin_mode="0" />
    <render mesh_name="standard_sphere" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
   </Entity>
   <Entity name="snowfall_emitter" id="10497339084626622635" active="true" position="95 45 85" rotation="0 0 0 1" scale="1 1 1">
    <particle_system preset="0" max_particles="20000" emission_rate="2000" lifetime="8" start_speed="0.300000012" start_size="0.0299999993" end_size="0.0299999993" start_color_r="0.949999988" start_color_g="0.949999988" start_color_b="1" start_color_a="0.800000012" end_color_r="0.899999976" end_color_g="0.899999976" end_color_b="1" end_color_a="0" gravity_modifier="-0.300000012" emission_radius="10" emission_direction_x="0" emission_direction_y="-1" emission_direction_z="0" emission_cone_angle="0.5" directional_blend="0.899999976" blend_mode="0" lighting_mode="1" render_mode="0" emissive_strength="0" soft_depth_scale="20" volume_density="1" volume_anisotropy="0.349999994" volume_shadowing="0.5" drag="0.200000003" turbulence_strength="0.300000012" wind_influence="0.349999994" velocity_inheritance="0" velocity_stretch="0" vortex_strength="0" vortex_radius="0" thermal_strength="0" thermal_decay="2.5" rollup_strength="0" wake_strength="0" churn_strength="0" collision_clearance="0" spawn_burst="0" flipbook_rows="1" flipbook_columns="1" flipbook_fps="0" effect_path="" texture_path="" />
+  </Entity>
+  <Entity name="trail_pole_01" id="15897925549899390434" active="true" position="-0.4 1.25 75.5" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_02" id="15942504825505610190" active="true" position="-43.5 2.19 38.5" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_03" id="15986322470696352971" active="true" position="-75 4.13 -15.3" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_04" id="16030958023236962287" active="true" position="-48.4 8.69 -68.7" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_05" id="15720701280077687153" active="true" position="10.3 10.8 -90" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_06" id="15765957385548990898" active="true" position="69 6.61 -58" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_07" id="15810649643210329294" active="true" position="74.9 2.91 6.1" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_08" id="15853909877163481679" active="true" position="42.4 1.46 59.4" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_09" id="14829796047009601111" active="true" position="-21.9 1.65 57.1" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_10" id="14870808355085842262" active="true" position="-62 6.55 -42.2" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_11" id="14915558217374979469" active="true" position="39.9 9.56 -74.4" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
+  </Entity>
+  <Entity name="trail_pole_12" id="14958774805227057269" active="true" position="58.9 2.11 33.1" rotation="0 0 0 1" scale="0.14 2.1 0.14">
+   <render mesh_name="standard_cylinder" mesh_path="" sub_mesh_index="0" material_name="" material_path="" material_default="true" flags="1" max_render_distance="3.40282347e+38" max_shadow_distance="3.40282347e+38" />
   </Entity>
  </Entities>
 </World>
