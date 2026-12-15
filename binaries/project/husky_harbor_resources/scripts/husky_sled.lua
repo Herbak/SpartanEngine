@@ -4,11 +4,16 @@
 --
 --   * grey-box PhysX sled driven by Lua forces, frictionless against the terrain so the
 --     model below owns every bit of drag. No reverse.
+--   * Two separate slowing tools, like real mushing:
+--       S      = voice orders down a step: "Easy!" (one pace lower), "Whoa!" (Stand).
+--                The dogs slow the sled themselves; nothing anchors until it has stopped.
+--       Space  = the physical claw brake: drags the runners hard, holds on slopes, and
+--                does NOT change the pace the dogs were called to. Brake into a corner,
+--                release, and the team surges back to the last called pace.
+--     Stopping either way (or holding the brake to a standstill) sets the snow hook:
+--     the sled stands until Z / W calls "Hike!".
 --   * Pace ladder (voice orders): the sled stands until called.
 --       Z / W ("Hike!") steps the commanded pace up one level: Trot -> Fast trot -> Lope.
---       S is the claw brake: it drags and slows; braking to a stop is "Whoa!" — the dogs
---       settle, the snow hook anchors the sled and the pace resets to Stand. Releasing S
---       while still rolling lets the team resume the pace you last called.
 --       Q / A / D lean and carve; leaning while standing pivots in place ("Come gee/haw").
 --   * 4 placeholder dogs on a gangline, speed-feel chase camera (closer, dynamic FOV),
 --     fare timer/tip stub, R = reset to trail start
@@ -16,7 +21,8 @@
 --
 -- Controls (AZERTY and QWERTY both work):
 --   Hike!        : W or Z (each press raises the pace one level)
---   brake/Whoa   : S (stop -> standing / snow hook)
+--   Easy! / Whoa!: S (each press lowers the pace one level; at Trot -> Whoa = Stand)
+--   claw brake   : Space (hold)
 --   lean/steer   : A or Q (left), D (right)
 --   T            : toggle Arcade / Sim tuning
 --   R            : reset to trail start
@@ -28,7 +34,7 @@ local TOTAL_TIME   = 90.0 -- seconds for the fare stub
 local REACH_RADIUS = 7.0
 local MAP_LIMIT    = 480.0 -- leave this square and the sled is reset (terrain edge is at 511)
 local MAX_PACE     = 3
-local WHOA_TIME    = 0.35  -- seconds stopped on the brake before "Whoa!" sets the snow hook
+local WHOA_TIME    = 0.35  -- seconds stopped before the snow hook sets
 
 local PACE_NAMES = { [0] = "Stand", [1] = "Trot 1/3", [2] = "Fast trot 2/3", [3] = "Lope 3/3" }
 local PACE_CALLS = { [1] = "Hike!", [2] = "Hike! Hike!", [3] = "Hike! Hike! Hike!" }
@@ -47,13 +53,16 @@ local NEXT_POINT  = Vector3(-40.0, 0.0, 35.0)
 local KEYS =
 {
     hike  = { KeyCode.W, KeyCode.Z },
-    brake = { KeyCode.S },
+    slow  = { KeyCode.S },
+    brake = { KeyCode.Space },
     left  = { KeyCode.A, KeyCode.Q },
     right = { KeyCode.D },
 }
 
 -- Handling tunings: the whole arcade-vs-sim question in one table.
 -- levels[n] = { vmax (m/s target), pull (dog accel m/s^2) } for pace levels 1..3.
+-- dog_stop = how hard the dogs themselves hold back after "Whoa!"
+-- brake    = claw brake deceleration (Space, stronger than the dogs).
 -- grip = lateral damping (1/s, high = runners bite), slope/devers = how much the
 -- terrain pushes the sled (1 = full gravity component).
 local TUNINGS =
@@ -67,6 +76,7 @@ local TUNINGS =
             [2] = { vmax = 6.8, pull = 5.6 }, -- fast trot ~20 km/h
             [3] = { vmax = 9.2, pull = 7.4 }, -- lope      ~28 km/h
         },
+        dog_stop    = 4.2,
         brake       = 7.5,
         roll        = 0.15,
         grip        = 9.0,
@@ -83,7 +93,8 @@ local TUNINGS =
             [2] = { vmax = 6.0, pull = 3.6 }, -- fast trot ~18.5 km/h
             [3] = { vmax = 8.0, pull = 5.4 }, -- lope      ~25 km/h
         },
-        brake       = 3.0,
+        dog_stop    = 2.0,
+        brake       = 3.2,
         roll        = 0.10,
         grip        = 1.6,
         turn_rate   = 62.0,
@@ -129,17 +140,19 @@ function Sled:ResetToStart()
     self.phys:SetAngularVelocity(Vector3(0.0, 0.0, 0.0))
     self.pace_level = 0
     self.hook_timer = 0.0
+    self.anchored = true
 end
 
 function Sled:Start()
-    self.tuning_name = "arcade"
-    self.elapsed     = 0.0
-    self.speed_kmh   = 0.0
-    self.fares       = 0
-    self.phase       = "pickup"
-    self.timer       = 0.0
-    self.pace_level  = 0 -- standing at the start line until the first "Hike!"
-    self.hook_timer  = 0.0
+    self.tuning_name  = "arcade"
+    self.elapsed      = 0.0
+    self.speed_kmh    = 0.0
+    self.fares        = 0
+    self.phase        = "pickup"
+    self.timer        = 0.0
+    self.pace_level   = 0  -- standing at the start line until the first "Hike!"
+    self.anchored     = true -- snow hook down / sled held in place
+    self.hook_timer   = 0.0
     self.was_pivoting = false
 
     local dir = NEXT_POINT - TRAIL_START
@@ -220,7 +233,7 @@ function Sled:Tick(dt)
     self.elapsed = self.elapsed + dt
 
     -- Input (AZERTY + QWERTY).
-    local brake = held_any(KEYS.brake)
+    local brake = held_any(KEYS.brake) -- Space: physical claw brake
     local steer = 0.0
     if held_any(KEYS.right) then steer = steer + 1.0 end
     if held_any(KEYS.left)  then steer = steer - 1.0 end
@@ -237,10 +250,22 @@ function Sled:Tick(dt)
     -- "Hike!": each press raises the commanded pace one level (Stand -> Trot -> Fast trot -> Lope).
     if pressed_any(KEYS.hike) then
         if self.pace_level < MAX_PACE then
-            local was_standing = (self.pace_level == 0)
+            local was_standing = self.anchored or (self.pace_level == 0)
             self.pace_level = self.pace_level + 1
+            self.anchored = false
+            self.hook_timer = 0.0
             print("Husky Sled: " .. PACE_CALLS[self.pace_level] ..
                 (was_standing and " - hook up, pace: " or " - pace: ") .. PACE_NAMES[self.pace_level])
+        end
+    end
+
+    -- "Easy! / Whoa!": each press lowers the commanded pace one level. At Trot, one press is
+    -- "Whoa!" (Stand): the dogs hold the sled back themselves; the hook sets once stopped.
+    if pressed_any(KEYS.slow) then
+        if self.pace_level > 0 then
+            self.pace_level = self.pace_level - 1
+            local call = (self.pace_level == 0) and "Whoa!" or "Easy!"
+            print("Husky Sled: " .. call .. " - pace: " .. PACE_NAMES[self.pace_level])
         end
     end
 
@@ -264,8 +289,8 @@ function Sled:Tick(dt)
     local sl = v.x * right.x + v.z * right.z -- lateral speed m/s (+ right)
 
     local abs_s = 0.0
-    if self.pace_level == 0 then
-        -- Standing: dogs hold, snow hook anchors the sled. Leaning pivots in place
+    if self.anchored then
+        -- Snow hook down: the sled holds its ground. Leaning pivots in place
         -- ("Come gee / Come haw"); Hike! is the only way to move again.
         self.phys:SetLinearVelocity(Vector3(0.0, v.y, 0.0))
         if steer ~= 0.0 then
@@ -290,30 +315,35 @@ function Sled:Tick(dt)
         local slope_ahead = (hb - ha) / 4.8 -- positive = downhill ahead
         local cross_right = (hr - hl) / 3.2 -- positive = rising to the right
 
-        -- Longitudinal: dog pull toward the called pace, claw brake, rolling drag, slope gravity.
-        local lvl = T.levels[self.pace_level]
+        -- Longitudinal: dog pull toward the called pace, or the dogs holding back after
+        -- "Whoa!" (pace 0), or the claw brake (Space, stronger, independent of pace).
         local accel_f
         if brake then
             accel_f = -T.brake
+        elseif self.pace_level == 0 then
+            accel_f = -T.dog_stop
         else
+            local lvl = T.levels[self.pace_level]
             accel_f = lvl.pull * math.max(0.0, 1.0 - s / lvl.vmax)
         end
         accel_f = accel_f - T.roll * s + GRAVITY * slope_ahead * T.slope
 
         local s_new = s + accel_f * dt
-        if brake then
-            s_new = math.max(0.0, s_new) -- the claw brake never backs the sled up
+        if brake or self.pace_level == 0 then
+            s_new = math.max(0.0, s_new) -- the sled never backs up
         end
 
         -- Lateral: cross-slope gravity pushes sideways, runner grip damps the slide.
         local sl_new = sl - GRAVITY * cross_right * T.devers * dt
         sl_new = sl_new * math.exp(-T.grip * dt)
 
-        -- "Whoa!": braking to a stop settles the dogs, sets the snow hook and resets the
-        -- pace to Stand. Releasing the brake earlier resumes the last called pace.
-        if brake and math.abs(s_new) < 0.2 and math.abs(sl_new) < 0.3 then
+        -- Snow hook: once the sled is stopped (after "Whoa!" or on the claw brake) for a
+        -- beat, the hook anchors it, the dogs settle and the pace resets to Stand.
+        local holding = (self.pace_level == 0) or brake
+        if holding and math.abs(s_new) < 0.2 and math.abs(sl_new) < 0.3 then
             self.hook_timer = self.hook_timer + dt
             if self.hook_timer > WHOA_TIME then
+                self.anchored = true
                 self.pace_level = 0
                 s_new = 0.0
                 sl_new = 0.0
@@ -399,9 +429,10 @@ function Sled:Tick(dt)
     end
 
     -- HUD.
-    local standing = self.pace_level == 0 and "  [STANDING - snow hook down]" or ""
-    Hud.Text(string.format("Sled %2.0f km/h   Pace: %s%s   Tuning: %s (T)   Z Hike, S brake, A/Q-D lean, R reset",
-        self.speed_kmh, PACE_NAMES[self.pace_level], standing, T.label), 24, 106, 18, Vector4(1.0, 0.9, 0.6, 0.95), "regular", 0)
+    local standing = self.anchored and "  [STANDING - snow hook down]" or ""
+    local braking  = (brake and not self.anchored) and "  [CLAW BRAKE]" or ""
+    Hud.Text(string.format("Sled %2.0f km/h   Pace: %s%s%s   Tuning: %s (T)   Z Hike, S Easy/Whoa, Space brake, A/Q-D lean, R reset",
+        self.speed_kmh, PACE_NAMES[self.pace_level], standing, braking, T.label), 24, 106, 18, Vector4(1.0, 0.9, 0.6, 0.95), "regular", 0)
     local fare_text
     if self.phase == "pickup" then
         fare_text = string.format("Fare: reach the pickup point   Completed: %d", self.fares)

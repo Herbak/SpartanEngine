@@ -71,7 +71,8 @@ Real mushing has two channels — body weight and voice — and the controls mir
 | **Left / Right** (stick, `A`/`Q` – `D`) | Weight shift & lean — carving runners, holding an edge | **Lean & carve**: the sled's yaw, runner edge and resistance to cross-slope slide. Immediate, always responsive — the core "steering feel" |
 | Same Left/Right **at a fork** | **"Gee!" / "Haw!"** to the leads | When a junction prompt is up, the same input becomes a voice order: the leads take that branch. On a single trail, the team follows the trail |
 | **Forward** (`W`/`Z`/Up) | **"Hike!"** — a call, not a throttle | **Each press raises the commanded pace one level:** 1 Trot → 2 Fast trot → 3 Lope (max). The dogs accelerate toward that level; nothing moves until the first call |
-| **Back** (`S`/Down) | **Claw brake + "Whoa!"** | Hold to drag and slow. Brake to a stop for a beat → **"Whoa!"**, dogs settle, **snow hook sets**, pace resets to Stand. Release while still rolling → the team resumes the last called pace (brake into a corner, release on exit) |
+| **Easy! / Whoa!** (`S`/Down) | Voice orders **down** a step — dogs slow the sled themselves | Each press lowers the commanded pace one level: Lope → Fast trot → Trot → **Stand ("Whoa!")**. Gentler than the claw brake; nothing anchors while still rolling — the hook sets once stopped |
+| **Claw brake** (`Space`) | Stepping on the claw brake — physical drag | Hold to drag the runners hard (stronger than the dogs) and hold on slopes. **Independent of the pace called:** brake into a corner, release, and the team surges back to the last called pace. Braking to a standstill also sets the hook and resets the pace to Stand |
 | **Standing** (hook down) | Snow hook anchored | Sled holds its position; pace 0. Press **Hike!** to pull the hook and move off |
 | **Steer while standing** | **"Come gee / Come haw"** | The dogs swing the sled around in place — a slow pivot. This replaces reverse |
 | **`R`** | You walked the team back to the trail | Quiet safety reset to the trail start (last resort) |
@@ -119,9 +120,10 @@ Read terrain → carve with lean → time Hike / brake → call forks early → 
 |---|---|
 | Lean/carve steering with low-speed pivot (Come gee/haw) | Implemented (yaw + low-speed floor; standing pivot with lean) |
 | Pace ladder: Hike! presses step Stand → Trot → Fast trot → Lope | Implemented |
-| Claw brake: slow → stop; release early resumes the last called pace | Implemented |
-| "Whoa!" on stop → snow hook sets, pace resets to Stand, sled holds position | Implemented |
-| No reverse | Implemented (brake only stops) |
+| Easy! / Whoa! (`S`): presses step the pace down; at Stand the dogs hold the sled back until it stops | Implemented |
+| Claw brake (`Space`): physical drag, independent of the called pace (brake into a corner, release → team surges back) | Implemented |
+| Snow hook: sets after stopping (Whoa! or brake) → Stand, sled holds position | Implemented |
+| No reverse | Implemented (brakes only stop) |
 | `R` reset to trail start + off-map auto-reset | Implemented |
 | Fork prompts with Gee!/Haw! | Pending (needs junction prompts on the loop) |
 | "On by!" distraction events | Pending (needs a distraction event and reaction key) |
