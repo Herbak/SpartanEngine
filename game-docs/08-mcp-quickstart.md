@@ -44,19 +44,59 @@ With an MCP client instead of raw TCP: register `tools/mcp/spartan_engine/server
 - **Screenshots** are normalized under `binaries/cache/mcp/blockout/thumbnails/` regardless of the `path=` given; `screenshot_take` is async (wait a few seconds). `screenshot` captures the scene, not the HUD.
 - **Play mode resets the camera** to the physics-body camera start (ground level); edit-mode `camera_set_view` is not a player camera yet.
 - **World description** can be set through `world_set_environment description=...`.
-- **Not exposed through MCP yet:** environment latitude/longitude/temperature amplitudes (Arctic setup) — needs a small Lua/C++ hook or world environment edit.
+- Environment latitude/longitude/temperature amplitudes were only editable in the editor's **World Environment panel** at first; pass 2 added Lua + MCP hooks (below).
 - `terrain_sculpt.bin` and the regenerated material are tracked (they live in `husky_harbor_resources/`); `generated_cache/` is ignored.
 
-## 4. State of `husky_harbor` after this pass
+## 4. State of `husky_harbor` after pass 1
 
 - Terrain: 1022 m tile grid, one gentle hill (crest ≈ 10.4 m) north of centre, flat harbour pad south.
 - Trail: `trail_harbor_loop` closed spline, ≈ 460 m, 3 m wide, route-only (no mesh).
 - Markers: kennel pad, hill beacon, pickup point, drop-off point.
 - Companion script: minimal HUD in play mode.
-- Still flat land outside the hill, default ground palette (no snow look yet), starter environment lat/long (37.8° / 18 °C) until Arctic setup lands.
+- Ground palette still dark tundra (no snow look yet).
 
-## 5. Next quickstarts
+## 5. Pass 2: Arctic environment and weather presets (2026-12-15)
 
-1. Arctic environment hook (lat/long, cold temperature amplitudes, permanent-winter palette) + 3 weather presets driven from the companion script.
+Goal: make the test pad genuinely Arctic and give it the 3-state weather layer the snow brick will later read.
+
+| Step | How | Result |
+|---|---|---|
+| Engine hooks | `source/scripting/ScriptingWorld.cpp`: `World.SetLocation(lat, lon, elevation)`, `World.SetClimate(annual, seasonal, daily)`, `World.SetTimeScale(scale)`; `source/mcp/McpCommands.cpp`: `world_set_environment` accepts `latitude`, `longitude`, `elevation`, `time_scale`, `annual_temperature`, `seasonal_amplitude`, `daily_amplitude`, `cloud_coverage` (logged in [07 §7](07-code-architecture.md)) | incremental dev rebuild (~1 min) |
+| Free the sun | `entity_remove_component id=light_directional type=script` (drops starter `sun.lua`, which pinned `LightPreset.day` + `DayNightCycle=false`), then `execute_lua` `l:SetFlag(LightFlags.DayNightCycle, true)` | world clock drives sun; saved `light flags="11"` |
+| Exact Arctic values | `world_set_environment latitude=68.5 longitude=14.3 elevation=0 annual_temperature=-8 seasonal_amplitude=6 daily_amplitude=3 time_scale=200 cloud_coverage=0.30 wind=4,0,-1.5 rain=0` | — |
+| Winter date | `execute_lua`: `World.SetDateUtc(2026, 12, 15, 11, 15, 0)` | `utc_days=9844.96875` (11:15 UTC ≈ 12:13 local solar): polar twilight glow, air ≈ −11 °C |
+| Baseline wind | `world_set_environment wind=3,0,-1` | clear & cold default |
+| Weather layer | companion script `ApplyPreset(name)` for `clear` / `light_snow` / `blizzard`; keys `1`–`3` in play; HUD shows preset + air temperature | see table |
+| Save + verify | `world_save`, reload from disk, play → `input_inject keys=Alpha2 duration=0.15` + `input_inject release=true`, same for `Alpha3` → screenshots `husky_preset_clear.png`, `husky_preset_lightsnow.png`, `husky_preset_blizzard.png`, plus edit-mode view `husky_winter_twilight.png` | log lines confirm each preset; sky brightness drops 235 → 225 → 216; CPU smoke test still passes |
+
+**Presets (companion script)**
+
+| Preset | Key | Clouds | Wind (x, z) → speed | Rain (stand-in) | HUD label |
+|---|---|---|---|---|---|
+| `clear` | 1 | 0.30 | (3, −1) → 3.2 m/s | 0.00 | Clear & cold |
+| `light_snow` | 2 | 0.80 | (5, −2) → 5.4 m/s | 0.15 | Light snow |
+| `blizzard` | 3 | 1.00 | (14, −6) → 15.2 m/s | 0.50 | Blizzard |
+
+`rain` is the engine's precipitation channel for now — a stand-in until snow particles and the snow brick own real snowfall. The preset table is the intended seam: wind → drift, clouds/temperature → snowfall/melt.
+
+**Gotchas from pass 2**
+
+- **Default date is June, not December.** `EnvironmentSettings::utc_days` defaults to 2026-06-18 (days since J2000 noon 9665.25). At 68.5 °N that's polar day (midnight sun): every `time_of_day` looks bright. Always set the date too: `World.SetDateUtc(2026, 12, 15, 11, 15, 0)` in Lua (or `Environment::SetDate` in C++).
+- **68.5 °N on 15 December = no sunrise.** Local noon is a civil-twilight orange glow (`husky_winter_twilight.png`); nights are deep. For a visible low sun, pick a February/March date or a lower latitude.
+- **The sun only follows the clock if `LightFlags.DayNightCycle` is set** on the directional light and no `sun.lua` script overrides it at load.
+- **Lua names:** `World.SetPuddliness` / `World.GetPuddliness` (not `SetPuddles`); errors inside companion callbacks are logged and abort that callback only.
+- **Key injection:** `input_inject keys=Alpha2 duration=0.15` then `input_inject release=true`; nothing reaches the OS.
+- **Play-mode camera** is still the starter physics-body camera at ground level, so play screenshots are horizon-level; use edit mode `camera_set_view` for overview shots.
+
+**State after pass 2**
+
+- Environment: lat 68.5 °N, lon 14.3 °E, 2026-12-15 11:15 UTC, annual −8 °C, swings 6 / 3 °C, clouds 0.30, wind (3, 0, −1), rain 0, clock 200×; sun follows the world clock.
+- Companion script: weather presets + HUD (preset label, air temperature, elapsed).
+- World saved; `terrain_sculpt.bin` and `materials/terrain_2.xml` owned.
+- Ground still reads as dark tundra — snow look (particles, terrain snow) is the next visual step.
+
+## 6. Next quickstarts
+
+1. Snow look: wire snow particles / terrain snow so the test pad reads as snow rather than dark ground.
 2. Sled prototype: PhysX rigid body on the trail, two tuning presets, camera follow, timer/tip HUD.
 3. Snow brick stub: tiny Lua snow lookup → then the C++ snow subsystem.

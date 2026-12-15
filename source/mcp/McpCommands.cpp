@@ -2587,6 +2587,69 @@ namespace spartan
                 changed = true;
             }
 
+            if (const std::optional<std::string> cloud_coverage = get_argument(request, "cloud_coverage"))
+            {
+                float parsed = 0.0f;
+                if (!parse_float(*cloud_coverage, parsed) || parsed < 0.0f || parsed > 1.0f)
+                {
+                    return json_error("invalid cloud_coverage (0 clear .. 1 overcast)");
+                }
+
+                Environment::SetCloudCoverage(parsed);
+                changed = true;
+            }
+
+            // Location, climate and clock speed are EnvironmentSettings fields (normally only editable
+            // in the World Environment panel): read, bound-check and write them back in one go.
+            {
+                EnvironmentSettings settings = Environment::GetSettings();
+                bool ok = true;
+                std::string error;
+                auto read_float_arg = [&](const char* name, float min_value, float max_value, float& value)
+                {
+                    const std::optional<std::string> arg = get_argument(request, name);
+                    if (!arg)
+                    {
+                        return false;
+                    }
+                    float parsed = 0.0f;
+                    if (!parse_float(*arg, parsed) || parsed < min_value || parsed > max_value)
+                    {
+                        ok = false;
+                        error = std::string("invalid ") + name;
+                        return false;
+                    }
+                    value = parsed;
+                    return true;
+                };
+
+                float latitude = static_cast<float>(settings.latitude);
+                float longitude = static_cast<float>(settings.longitude);
+                float elevation = static_cast<float>(settings.elevation);
+                float time_scale = static_cast<float>(settings.time_scale);
+                bool any = false;
+                any |= read_float_arg("latitude", -90.0f, 90.0f, latitude);
+                any |= read_float_arg("longitude", -180.0f, 180.0f, longitude);
+                any |= read_float_arg("elevation", -400.0f, 10000.0f, elevation);
+                any |= read_float_arg("time_scale", 0.0f, 86400.0f, time_scale);
+                any |= read_float_arg("annual_temperature", -70.0f, 50.0f, settings.annual_temperature);
+                any |= read_float_arg("seasonal_amplitude", 0.0f, 40.0f, settings.seasonal_amplitude);
+                any |= read_float_arg("daily_amplitude", 0.0f, 20.0f, settings.daily_amplitude);
+                if (!ok)
+                {
+                    return json_error(error);
+                }
+                if (any)
+                {
+                    settings.latitude = latitude;
+                    settings.longitude = longitude;
+                    settings.elevation = elevation;
+                    settings.time_scale = time_scale;
+                    Environment::SetSettings(settings);
+                    changed = true;
+                }
+            }
+
             if (!changed)
             {
                 return json_error("no environment values provided");

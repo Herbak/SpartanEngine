@@ -205,6 +205,29 @@ namespace spartan::scripting
         WorldTable["SetDateUtc"] = &Environment::SetDate;
         WorldTable["GetAirTemperature"] = []() { return World::GetEnvironment().air_temperature; };
         WorldTable["GetRoadTemperature"] = []() { return World::GetEnvironment().road_temperature; };
+        // Husky additions: the rest of EnvironmentSettings (world location, climate amplitudes, clock speed).
+        WorldTable["SetLocation"] = [](float latitude, float longitude, float elevation)
+        {
+            EnvironmentSettings settings = Environment::GetSettings();
+            settings.latitude = std::clamp(static_cast<double>(latitude), -90.0, 90.0);
+            settings.longitude = std::clamp(static_cast<double>(longitude), -180.0, 180.0);
+            settings.elevation = std::clamp(static_cast<double>(elevation), -400.0, 10000.0);
+            Environment::SetSettings(settings);
+        };
+        WorldTable["SetClimate"] = [](float annual_temperature, float seasonal_amplitude, float daily_amplitude)
+        {
+            EnvironmentSettings settings = Environment::GetSettings();
+            settings.annual_temperature = std::clamp(annual_temperature, -70.0f, 50.0f);
+            settings.seasonal_amplitude = std::clamp(seasonal_amplitude, 0.0f, 40.0f);
+            settings.daily_amplitude = std::clamp(daily_amplitude, 0.0f, 20.0f);
+            Environment::SetSettings(settings);
+        };
+        WorldTable["SetTimeScale"] = [](double time_scale)
+        {
+            EnvironmentSettings settings = Environment::GetSettings();
+            settings.time_scale = std::clamp(time_scale, 0.0, 86400.0);
+            Environment::SetSettings(settings);
+        };
         WorldTable["GetDirectionalLight"]       = &World::GetDirectionalLight;
         WorldTable["GetDaylightIlluminance"]    = &World::GetDaylightIlluminance;
         WorldTable["GetOceanHeight"]            = [](float x, float z) -> sol::optional<float>

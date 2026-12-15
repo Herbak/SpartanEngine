@@ -150,6 +150,8 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 |---|---|---|
 | `tools/premake.lua` (linkoptions) | Quote the absolute `/LIBPATH:"…/third_party/libraries"` value | Repository path contains a space (`D:\Game Dev\husky`); unquoted `/LIBPATH:D:/Game Dev/...` made the linker look for `Dev\husky\third_party\libraries.obj`. Upstream-candidate fix. |
 | `.gitignore` | Un-ignore `binaries/project/husky_*/` resource folders | So our world assets are versioned while the rest of `binaries/` stays ignored. |
+| `source/scripting/ScriptingWorld.cpp` | Husky additions: `World.SetLocation(lat, lon, elevation)`, `World.SetClimate(annual, seasonal, daily)`, `World.SetTimeScale(scale)` | Latitude/longitude/climate amplitudes/clock speed were only editable in the World Environment panel; now Lua and the companion script can set them too. |
+| `source/mcp/McpCommands.cpp` (`world_set_environment`) | Extra optional args: `latitude`, `longitude`, `elevation`, `time_scale`, `annual_temperature`, `seasonal_amplitude`, `daily_amplitude`, `cloud_coverage` | Lets agents configure the Arctic environment headlessly through the MCP bridge. |
 
 ## 8. Current state
 
@@ -170,8 +172,10 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 - First game world created via MCP: `worlds/husky_harbor.world` (camera, sun, terrain 512 × 512 @ 2 m = 1022 m, companion script `binaries/project/husky_harbor_resources/scripts/husky_harbor.lua`).
 - **MCP quickstart pass executed** (runbook: [08-mcp-quickstart.md](08-mcp-quickstart.md), helper: `tools/husky/spartan-mcp.ps1`): description + morning lighting set (`world_set_environment`); gentle hill sculpted via `terrain_sculpt` (crest ≈ 10.4 m at (0, −70)); closed trail spline `trail_harbor_loop` (8 points, **460.03 m**, 3 m wide, route-only) via `spline_create_road`; 4 marker primitives (kennel pad, hill beacon, pickup, drop-off); companion script draws a minimal HUD. Saved, reloaded from disk, play mode verified (script started/stopped, 60 fps, screenshots `husky_before.png`, `husky_pad.png`, `husky_harbor_play.png`). Terrain material regenerated as `materials/terrain_2.xml`; `terrain_sculpt.bin` tracked.
 
+- **Arctic environment + weather layer** (see [08 pass 2](08-mcp-quickstart.md#5-pass-2-arctic-environment-and-weather-presets-2026-12-15)): Lua + MCP hooks for location/climate/clock/clouds added and dev build rebuilt; `husky_harbor` snapped to **lat 68.5°N, lon 14.3°E, 2026-12-15 11:15 UTC, annual −8 °C, swings 6/3, clouds 0.30, wind (3, 0, −1)**; starter `sun.lua` removed from `light_directional` and `DayNightCycle` enabled so the world clock drives the sun (polar twilight around local noon, −11 °C air); companion script now has `ApplyPreset("clear" | "light_snow" | "blizzard")` driving clouds/wind/rain/puddles, keys 1–3 in play, HUD shows preset + air temp. Verified in play mode via MCP (key injection 1→2→3, log lines + brightness shift); CPU smoke test still passes.
+
 **Next**
 
 - Settle `06-missing-for-mvp.md` items 1–3 (gameplay feel spec, tuning sheet, MVP done definition) — they drive the Phase 1 handling spike.
-- Arctic environment hook (lat/long, cold temperature amplitudes, winter palette) + 3 weather presets driven from the companion script.
 - Handling spike in `husky_harbor`: Lua-driven PhysX sled body on the trail with two tuning presets, 4 placeholder dogs, camera follow, timer + tip HUD (see `05-roadmap-and-risks.md` Phase 1).
+- Snow look: wire snow particles / global terrain snow so the test pad reads as snow instead of dark tundra (engine Environment is already Arctic: clouds, wind, rain stand-in, air/road temperature).
