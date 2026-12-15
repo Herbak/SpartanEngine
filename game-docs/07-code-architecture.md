@@ -167,6 +167,9 @@ Small changes to engine files we own while keeping upstream merges cheap. Keep t
 - `game-docs/` created (moved from `docs/` to avoid clashing with upstream engine docs), `AGENTS.md` written, `.gitignore` asset exceptions added.
 - GitHub fork created: `Herbak/SpartanEngine` (fork of PanosK92, master only). Remotes set: `origin` = SSH fork, `upstream` = original engine; SSH auth verified as `Herbak`; `master` and `husky` pushed and tracking `origin`.
 
+- First game world scaffold created via MCP: `worlds/husky_harbor.world` (camera, sun, flat terrain 512 × 512 samples @ 2 m = 1022 m, no scatter props), companion script `binaries/project/husky_harbor_resources/scripts/husky_harbor.lua`, owned terrain material `materials/terrain.xml`. Reloaded, companion script confirmed in the log, screenshot taken (`binaries/cache/mcp/blockout/thumbnails/husky_harbor.png`). World still has the starter description and flat terrain — sculpting/trails come with the handling spike.
+
 **Next**
 
-- Create the first game world `worlds/husky_harbor.world` + `binaries/project/husky_harbor_resources/scripts/husky_harbor.lua` (via MCP: start from `empty_example.world`, add terrain, sun, a trail spline, save as `husky_harbor`).
+- Settle `06-missing-for-mvp.md` items 1–3 (gameplay feel spec, tuning sheet, MVP done definition) — they drive the Phase 1 handling spike.
+- Handling spike in `husky_harbor`: sculpt a ~300 m trail, add a trail spline, a Lua-driven PhysX sled body with two tuning presets, 4 placeholder dogs, timer + tip HUD (see `05-roadmap-and-risks.md` Phase 1).

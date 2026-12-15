@@ -20,6 +20,8 @@
 !/binaries/project/
 /binaries/project/*
 !/binaries/project/husky_*/
+# disposable per-world caches are never committed
+/binaries/project/husky_*/generated_cache/
 *.pdb
 *.ilk
 *.obj
