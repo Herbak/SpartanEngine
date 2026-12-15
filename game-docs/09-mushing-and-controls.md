@@ -70,13 +70,24 @@ Real mushing has two channels — body weight and voice — and the controls mir
 |---|---|---|
 | **Left / Right** (stick, `A`/`Q` – `D`) | Weight shift & lean — carving runners, holding an edge | **Lean & carve**: the sled's yaw, runner edge and resistance to cross-slope slide. Immediate, always responsive — the core "steering feel" |
 | Same Left/Right **at a fork** | **"Gee!" / "Haw!"** to the leads | When a junction prompt is up, the same input becomes a voice order: the leads take that branch. On a single trail, the team follows the trail |
-| **Forward** (`W`/`Z`/Up) | **"Hike!"** urging the team on | Hold to urge (push cadence + voice callout). Also pulls the snow hook |
-| **Back** (`S`/Down) | **Claw brake** (+ "Whoa!") | Hold to slow down, then stop. Hold stopped for a beat → **snow hook sets automatically ("Parked")** |
-| **Parked** (hook down) | Snow hook anchored | Sled stays put even when you let go of the brake. Pull it with **Hike!** or lean to go |
-| **Steer while stopped** | **"Come gee / Come haw"** | The dogs walk the sled around in place — a slow pivot. This replaces reverse |
+| **Forward** (`W`/`Z`/Up) | **"Hike!"** — a call, not a throttle | **Each press raises the commanded pace one level:** 1 Trot → 2 Fast trot → 3 Lope (max). The dogs accelerate toward that level; nothing moves until the first call |
+| **Back** (`S`/Down) | **Claw brake + "Whoa!"** | Hold to drag and slow. Brake to a stop for a beat → **"Whoa!"**, dogs settle, **snow hook sets**, pace resets to Stand. Release while still rolling → the team resumes the last called pace (brake into a corner, release on exit) |
+| **Standing** (hook down) | Snow hook anchored | Sled holds its position; pace 0. Press **Hike!** to pull the hook and move off |
+| **Steer while standing** | **"Come gee / Come haw"** | The dogs swing the sled around in place — a slow pivot. This replaces reverse |
 | **`R`** | You walked the team back to the trail | Quiet safety reset to the trail start (last resort) |
 
 **No reverse.** A sled can't back up; the stuck cases are covered by: non-solid markers (no wedging on fare targets), pivot-at-standstill (Come gee/haw), open gentle trails, and `R` as a quiet net.
+
+### The pace ladder
+
+| Pace | Call | Arcade target | Sim target | Notes |
+|---|---|---|---|---|
+| 0 Stand | (start of run / "Whoa!") | — | — | Hook down, holds position |
+| 1 Trot | "Hike!" | ~14 km/h | ~12.5 km/h | Economical cruise |
+| 2 Fast trot | "Hike! Hike!" | ~20 km/h | ~18.5 km/h | Ears up, pulls harder |
+| 3 Lope (max) | "Hike! Hike! Hike!" | ~28 km/h | ~25 km/h | Top speed; will cost stamina first once the snow brick / dog traits land |
+
+Pace discipline is the intended sim-lite skill: lope is fast but expensive, trot is the economical cruise — "do I call the third Hike! for this climb, or save the dogs for the blizzard leg?"
 
 ### Commands are single contextual inputs — not a menu
 
@@ -106,10 +117,10 @@ Read terrain → carve with lean → time Hike / brake → call forks early → 
 
 | Feature | Status |
 |---|---|
-| Lean/carve steering with low-speed pivot (Come gee/haw) | Implemented (yaw + low-speed floor) |
-| Hike! urge (hold) | Implemented |
-| Claw brake: slow → stop, holds on slopes | Implemented |
-| Automatic snow hook when stopped on the brake → "Parked"; Hike! or lean releases | Implemented |
+| Lean/carve steering with low-speed pivot (Come gee/haw) | Implemented (yaw + low-speed floor; standing pivot with lean) |
+| Pace ladder: Hike! presses step Stand → Trot → Fast trot → Lope | Implemented |
+| Claw brake: slow → stop; release early resumes the last called pace | Implemented |
+| "Whoa!" on stop → snow hook sets, pace resets to Stand, sled holds position | Implemented |
 | No reverse | Implemented (brake only stops) |
 | `R` reset to trail start + off-map auto-reset | Implemented |
 | Fork prompts with Gee!/Haw! | Pending (needs junction prompts on the loop) |
