@@ -158,6 +158,12 @@ Goal: make the ground read as snow and let the blizzard close the horizon.
 - Ground snow is still a binary terrain layer (not yet fed by the `snow` channel / snow brick) — later the brick will drive snow amount/height per cell.
 - Play camera is still ground-level; mist reads best in the edit overview.
 
+**Follow-up fix — snow stopping on play / vanishing after stop (2026-12-15)**
+
+- *Playtest stopped the flakes* because `Start()` applied the default `clear` preset (snow 0 → emitter rate 0). Play now starts in `light_snow`; key `1` = clear (flakes stop), `2` = light snow, `3` = blizzard.
+- *Flakes vanished after stopping play* because the engine's `PlaySession::StopFast()` restores poses, terrain and the Environment, but **not component properties or console cvars** — the emitter stayed at rate 0 and mist stayed at the last preset's values. The companion script now snapshots the edit-mode baseline in `Start()` (`fx:GetEmissionRate()`, `fx:GetWindInfluence()`, `Console.Get("r.atmosphere.mist_*")`) and restores it in `Stop()`.
+- Verified via MCP: play → `light_snow` applied → keys 1/3 switch → stop → `emission_rate` back to `2000`, mist `0.80 / 300 / 1.0`, edit overview shows falling snow again (`husky_after_play.png`, `husky_fix_play_lightsnow.png`).
+
 ## 8. Next quickstarts
 
 1. Sled prototype (handling spike): PhysX rigid body on the trail, two tuning presets, camera follow, timer/tip HUD.

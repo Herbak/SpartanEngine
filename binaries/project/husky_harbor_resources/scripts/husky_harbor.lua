@@ -13,8 +13,8 @@
 
 local scene = {}
 
--- Preset applied when play starts.
-scene.active = "clear"
+-- Preset applied when play starts (light snowfall so playtests always show snow).
+scene.active = "light_snow"
 
 -- Snowfall emitter emission rate at snow = 1.0 (the Snow particle preset lives on the
 -- `snowfall_emitter` entity; ~20000 particles at 8 s lifetime saturate around this rate).
@@ -91,7 +91,20 @@ function scene:Start()
     if not self.fx then
         print("Husky Harbor: warning - snowfall_emitter particle system not found")
     end
-    self:ApplyPreset(self.active or "clear")
+
+    -- Snapshot the authored edit-mode look. On stop the engine restores entity poses,
+    -- terrain and the Environment, but not component properties or console variables,
+    -- so Stop() puts those back itself.
+    self.edit_emission       = self.fx and self.fx:GetEmissionRate() or nil
+    self.edit_wind_influence = self.fx and self.fx:GetWindInfluence() or nil
+    self.edit_mist =
+    {
+        density = Console.Get("r.atmosphere.mist_density"),
+        height  = Console.Get("r.atmosphere.mist_height"),
+        ground  = Console.Get("r.atmosphere.ground_mist"),
+    }
+
+    self:ApplyPreset(self.active or "light_snow")
     print("Husky Harbor: companion script started")
 end
 
@@ -121,6 +134,16 @@ function scene:Tick(dt)
 end
 
 function scene:Stop()
+    -- Put the authored edit-mode look back (the engine restores the Environment itself).
+    if self.fx then
+        if self.edit_emission then self.fx:SetEmissionRate(self.edit_emission) end
+        if self.edit_wind_influence then self.fx:SetWindInfluence(self.edit_wind_influence) end
+    end
+    if self.edit_mist then
+        if self.edit_mist.density then Console.Set("r.atmosphere.mist_density", self.edit_mist.density) end
+        if self.edit_mist.height then Console.Set("r.atmosphere.mist_height", self.edit_mist.height) end
+        if self.edit_mist.ground then Console.Set("r.atmosphere.ground_mist", self.edit_mist.ground) end
+    end
     print(string.format("Husky Harbor: companion script stopped (%.1f s of play)", self.elapsed or 0.0))
 end
 
