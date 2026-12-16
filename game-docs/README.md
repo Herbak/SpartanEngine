@@ -32,6 +32,7 @@
 7. **[07-code-architecture.md](07-code-architecture.md)** — how the repo is organised (Spartan Engine fork + game), engine subsystems, where Husky code goes, build/run/test commands, tracked assets and git workflow, local engine patches.
 8. **[08-mcp-quickstart.md](08-mcp-quickstart.md)** — repeatable MCP runbook: boot the bridge, drive `husky_harbor` (terrain, trail spline, markers, script, save, verify), gotchas learned.
 9. **[09-mushing-and-controls.md](09-mushing-and-controls.md)** — how real dog sledding works (team roles, sled gear, voice commands) and the controls & orders design for Husky (lean/carve, Hike, claw brake, snow-hook parking, Gee/Haw at forks, On by, no reverse).
+10. **[10-ue-spike.md](10-ue-spike.md)** — Unreal Engine 5.9 spike (time-boxed evaluation): what was built, measured loop times, verified sled controls in PIE, Frostscape/Fab install, UE gotchas, and a recommendation on the engine choice.
 
-**Reading order:** README → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09. Each doc stands on its own.
+**Reading order:** README → 01 → 02 → 03 → 04 → 05 → 06 → 07 → 08 → 09 → 10. Each doc stands on its own.
 **For AI agents / new contributors:** also read [`../AGENTS.md`](../AGENTS.md) at the repo root.
